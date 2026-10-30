@@ -31,11 +31,12 @@
 **Owns**:
 - `src/modules/content/` — PostCard, PostCardSkeleton, ContentService
 - `src/modules/discovery/` — HomeView(2존 홈), ExploreView(탐색), FilterBar·DiscoveryView(구 홈, 레거시), filterPosts, sortPosts
-- `src/app/(web)/page.tsx` — 홈 (마이레이더+추천 2존, 구 필터 URL은 /explore 리다이렉트)
+- `src/app/(web)/(home)/page.tsx` — 홈 (마이레이더+추천 2존, 구 필터 URL은 /explore 리다이렉트)
 - `src/app/(web)/explore/page.tsx` — 전체 탐색 (검색+바텀시트 필터+그리드)
 - `src/app/(web)/test/page.tsx` — 홈 미리보기 (로그인 상태 스위처)
 - `src/app/(web)/post/[id]/page.tsx` — 카드 상세
-- `src/app/(web)/loading.tsx`, `src/app/(web)/post/[id]/loading.tsx` — 스켈레톤
+- `src/app/(web)/(home)/loading.tsx`, `explore/loading.tsx`, `archive/loading.tsx`, `my/loading.tsx` — 스켈레톤 (`(web)` 루트·상세 post·guide 에는 두지 않음: notFound() 404 상태 코드 보존)
+- `src/app/(web)/not-found.tsx` — 웹 레이아웃 안 404 화면
 - `src/app/(web)/_components/SplashScreen.tsx` — (BRAND과 공유)
 - `src/app/(web)/_components/BottomTabNav.tsx` — 하단 탭
 - `src/app/(web)/layout.tsx` — 네비·푸터 레이아웃

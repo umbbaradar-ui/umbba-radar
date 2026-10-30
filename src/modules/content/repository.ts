@@ -107,7 +107,13 @@ export async function selectExpiredPosts(): Promise<Post[]> {
   return (data ?? []) as Post[];
 }
 
+// posts.id 는 uuid — 형식이 아니면 DB까지 가지 않고 "없음"(→ 상세 404)으로 처리한다.
+// 그대로 보내면 PostgREST 22P02 오류 → throw → 500(잘린 공유 링크·봇 탐색에서 발생).
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function selectPostById(id: string): Promise<Post | null> {
+  if (!UUID_RE.test(id)) return null;
   const { data, error } = await supabase
     .from("posts")
     .select("*")

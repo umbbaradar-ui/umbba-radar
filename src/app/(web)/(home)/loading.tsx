@@ -1,6 +1,8 @@
 // ============================================
-// 메인 페이지 로딩 스켈레톤
-// Next.js loading.tsx 컨벤션 — 같은 폴더의 page.tsx가 로딩 중일 때 자동 표시
+// 홈(/) 로딩 스켈레톤 — (home) 라우트 그룹 안에만 둔다.
+// (web) 루트에 두면 모든 하위 페이지가 Suspense 경계 안에서 렌더돼, 응답 헤더(200)가
+// 먼저 나간 뒤 notFound() 가 실행된다 → /guide/없는slug·/post/없는id 가 404 대신 200(soft 404).
+// 상세 페이지(post/[id]·guide/[slug])에는 loading.tsx 를 두지 않는다.
 // ============================================
 
 import { PostCardSkeletonGrid } from "@/modules/content/ui/PostCardSkeleton";
