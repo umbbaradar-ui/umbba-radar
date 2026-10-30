@@ -68,8 +68,12 @@ function hits(text: string, pats: RegExp[]): string[] {
  * 제목·본문·경품 텍스트를 합쳐 넘긴다. 결정적(사람·LLM 판단 불필요) 판정만 한다.
  * - 티켓류 경품·오프라인 참석 혜택: 무조건 blocked (택배 문구가 있어도 '권리' 자체가 현장용이라 살리지 않는다)
  * - 방문 조건: 온라인 완결 신호가 같이 있으면 살린다 (캡션에 팝업 홍보만 섞인 흔한 경우)
+ *   단 opts.title 에 방문 조건이 있으면 반증을 보지 않고 막는다 (2026-10-31)
  */
-export function detectOfflinePrize(raw: string | null | undefined): OfflinePrizeVerdict {
+export function detectOfflinePrize(
+  raw: string | null | undefined,
+  opts: { title?: string | null } = {}
+): OfflinePrizeVerdict {
   const text = (raw ?? "").replace(/\s+/g, " ");
   if (!text) return { blocked: false, matched: [] };
 
@@ -82,6 +86,12 @@ export function detectOfflinePrize(raw: string | null | undefined): OfflinePrize
 
   const benefit = hits(text, OFFLINE_BENEFIT);
   if (benefit.length) return { blocked: true, reason: "당첨 혜택이 오프라인 참석 (정책)", matched: benefit };
+
+  // 제목에 방문 조건이 있으면 참여 자체가 현장 방문 — 경품이 기프티콘·택배여도 반증으로 살리지 않는다
+  // (2026-10-12 실측 누수형: 「부산경남 패밀리세일 방문후기 모집」 — 본문 '기프티콘' 1회로 통과. P-20261012-2)
+  const title = (opts.title ?? "").replace(/\s+/g, " ");
+  const titleVisit = title ? hits(title, VISIT_REQUIRED) : [];
+  if (titleVisit.length) return { blocked: true, reason: "현장 방문형 이벤트 — 제목 (정책)", matched: titleVisit };
 
   const visit = hits(text, VISIT_REQUIRED);
   if (visit.length) {

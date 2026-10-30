@@ -36,11 +36,14 @@ export function ShareButton({ postId, title, brandName, role }: Props) {
   const [copied, setCopied] = useState(false);
 
   // 절대 URL — 공유받은 사람이 바로 열 수 있게. window 기준(현재 origin)
+  // ?ref=share — 공유로 들어온 방문을 card_click.properties.ref 로 셀 수 있게 (2026-10-31, P-20261005-3).
+  //   canonical 은 /post/{id} 그대로라 검색 색인엔 영향 없음.
   function buildShareUrl(): string {
+    const path = `/post/${postId}?ref=share`;
     if (typeof window !== "undefined") {
-      return `${window.location.origin}/post/${postId}`;
+      return `${window.location.origin}${path}`;
     }
-    return `https://umbba-radar.com/post/${postId}`;
+    return `https://umbba-radar.com${path}`;
   }
 
   async function handleShare() {

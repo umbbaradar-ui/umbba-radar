@@ -17,6 +17,7 @@ import { isPastDeadline, kstTodayStartIso, kstEndOfDayIso } from "@/shared/utils
 
 import { detectOfflinePrize, prizeTextOf } from "./offline-prize";
 import { findSameProduct } from "./dup-guard";
+import { recordOpsRun } from "./ops-runs";
 /** 활성 카드(초안·승인대기·발행) 전량 — 어드민 메인 목록용. 마감 카드는 selectExpiredPostsPage로 지연 로드 */
 export async function selectActivePostsAdmin(): Promise<Post[]> {
   return fetchAllRows<Post>("selectActivePostsAdmin", (from, to) =>
@@ -639,8 +640,62 @@ export interface AutoPublishResult {
   error?: string;
 }
 
+/** 현장형 경품 가드에 걸린 카드 — ops_runs.detail.offline_blocked 기록용 */
+type OfflineBlockedLog = { id: string; title: string; reason?: string; matched: string[] };
+/** 같은 제품 가드(2026-12-04)에 걸린 카드 — ops_runs.detail.dup_blocked 기록용 (of = 먼저 떠 있던 카드 제목) */
+type DupBlockedLog = { id: string; of: string };
+
+/**
+ * 자동 발행. execute=true(실제 실행)면 결과를 ops_runs(job='auto_publish', KST 하루 1행)에 남긴다 — 2026-10-31.
+ * 미리보기(execute=false)는 기록하지 않는다. 기록 실패는 결과에 영향 없음.
+ */
 export async function autoPublishReviewedPosts(
   execute = true
+): Promise<AutoPublishResult> {
+  const blockedLog: OfflineBlockedLog[] = [];
+  const dupLog: DupBlockedLog[] = [];
+  let result: AutoPublishResult;
+  try {
+    result = await runAutoPublish(execute, blockedLog, dupLog);
+  } catch (e) {
+    if (execute) {
+      await recordOpsRun({
+        job: "auto_publish",
+        counts: {},
+        error: e instanceof Error ? e.message : String(e),
+        detail: { offline_blocked: blockedLog, dup_blocked: dupLog },
+      });
+    }
+    throw e;
+  }
+  if (execute) {
+    await recordOpsRun({
+      job: "auto_publish",
+      counts: {
+        candidates: result.candidates,
+        published: result.published,
+        archived: result.archived,
+        skipped_offline_prize: result.skippedOfflinePrize,
+        skipped_unknown_deadline: result.skippedUnknownDeadline,
+        skipped_no_thumb: result.skippedNoThumb,
+        manual_candidates: result.manualCandidates,
+      },
+      error: result.error ?? null,
+      detail: {
+        enabled: result.enabled,
+        min_score: result.minScore,
+        offline_blocked: blockedLog,
+        dup_blocked: dupLog,
+      },
+    });
+  }
+  return result;
+}
+
+async function runAutoPublish(
+  execute: boolean,
+  blockedLog: OfflineBlockedLog[],
+  dupLog: DupBlockedLog[] = []
 ): Promise<AutoPublishResult> {
   const enabled = process.env.AUTO_PUBLISH_ENABLED !== "false";
   const rawMin = Number(process.env.AUTO_PUBLISH_MIN_SCORE ?? 85);
@@ -725,7 +780,11 @@ export async function autoPublishReviewedPosts(
 
   // 현장형 경품 가드 (2026-10-04) — 예매·관람·초대권, 오프라인 참석 혜택, 방문 조건 카드는
   // 점수·경로(auto/수동 큐)와 무관하게 자동 발행에서 제외하고 사람 큐에 남긴다.
-  const offlineBlocked = rows.filter((r) => detectOfflinePrize(prizeTextOf(r)).blocked);
+  const offlineBlocked = rows.filter((r) => {
+    const v = detectOfflinePrize(prizeTextOf(r), { title: r.title });
+    if (v.blocked) blockedLog.push({ id: r.id, title: r.title, reason: v.reason, matched: v.matched.slice(0, 3) });
+    return v.blocked;
+  });
   if (offlineBlocked.length) {
     result.skippedOfflinePrize = offlineBlocked.length;
     const blockedIds = new Set(offlineBlocked.map((r) => r.id));
@@ -763,6 +822,7 @@ export async function autoPublishReviewedPosts(
     }
     if (dupRows.length) {
       result.skippedDuplicate = dupRows.length;
+      dupLog.push(...dupRows);
       rows = kept;
       if (execute) {
         for (const d of dupRows) {

@@ -333,7 +333,8 @@ export async function POST(request: Request) {
 
     // 현장형 경품 가드 (2026-10-04) — 검수 점수와 무관하게 fail 로 내리고, 이미 발행됐으면 보관(expired)으로 내린다.
     //   검수는 원래 상태를 바꾸지 않지만(아래 .in 조건), 이 가드만은 "발행된 채로 두면 안 되는" 건이라 예외.
-    const guard = detectOfflinePrize(prizeTextOf(bodyById.get(it.id) ?? { title: null, body: null, search_keywords: null, item_categories: null }));
+    const guardSrc = bodyById.get(it.id) ?? { title: null, body: null, search_keywords: null, item_categories: null };
+    const guard = detectOfflinePrize(prizeTextOf(guardSrc), { title: guardSrc.title });
     if (guard.blocked) {
       upd.ai_review_status = "fail";
       upd.ai_review_score = Math.min(typeof upd.ai_review_score === "number" ? upd.ai_review_score : 0, 30);

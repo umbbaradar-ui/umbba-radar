@@ -256,7 +256,7 @@
 **책임**: 스키마 마이그레이션, 환경변수, 빌드·배포 설정, proxy/미들웨어.
 
 **Owns**:
-- `supabase/migrations/*.sql` — DB 스키마 (010까지)
+- `supabase/migrations/*.sql` — DB 스키마 (026 `ops_runs` 운영 로그까지)
 - `.env.local`, Vercel env vars — 환경변수
 - `next.config.ts` — 빌드 설정, Server Action body limit
 - `vercel.json` — cron 설정 (INGEST와 공동)
