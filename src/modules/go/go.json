@@ -1,0 +1,28 @@
+{
+  "week": "2026w47",
+  "weekStart": "2026-11-16",
+  "generatedAt": "2026-11-18T14:26:37+09:00",
+  "slots": [
+    {
+      "slot": "r1",
+      "format": "cardnews",
+      "when": "11/12(목) 카드뉴스",
+      "said": "",
+      "guide": "spouse-birth-leave"
+    },
+    {
+      "slot": "r2",
+      "format": "issue",
+      "when": "11/17(화) 이슈레이더",
+      "said": "리콜·경고된 아이 제품 129개 — 안전인증 확인",
+      "guide": "birth-prep-list"
+    },
+    {
+      "slot": "r3",
+      "format": "reels",
+      "when": "매일 릴스",
+      "said": "오늘 새로 뜬 육아 체험단",
+      "guide": "parenting-experience-apply"
+    }
+  ]
+}
