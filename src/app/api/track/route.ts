@@ -4,6 +4,7 @@
 
 import { NextResponse } from "next/server";
 import { insertEvent } from "@/modules/analytics/repository";
+import { trafficFlags } from "@/modules/analytics/traffic";
 import { getServerSupabase } from "@/shared/db/supabase-ssr";
 
 interface Body {
@@ -49,14 +50,18 @@ export async function POST(request: Request) {
       // 로그인 안 됨이거나 OAuth 미설정 — 익명으로 계속
     }
 
+    // 내부·봇 표식(C360) — 우리 도구 UA 꼬리표·로컬/프리뷰 Referer·?_int=1·크롤러 UA. 행은 버리지 않고 표식만
+    const userAgent = request.headers.get("user-agent");
+    const referer = request.headers.get("referer");
+
     await insertEvent({
       event_name: eventName,
       user_id: userId,
       anon_id: anonId,
       post_id: postId,
-      properties: props,
-      user_agent: request.headers.get("user-agent"),
-      referer: request.headers.get("referer"),
+      properties: { ...props, ...trafficFlags(userAgent, referer) },
+      user_agent: userAgent,
+      referer,
     });
 
     return NextResponse.json({ ok: true });

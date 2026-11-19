@@ -5,6 +5,7 @@
 
 const ANON_ID_KEY = "umbba-radar:anon-id";
 const SURFACE_KEY = "umbba-radar:surface";
+const INTERNAL_KEY = "umbba_internal";
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
@@ -57,6 +58,41 @@ function getAnonId(): string {
   }
 }
 
+/**
+ * 내부 트래픽 표식 (C360) — 판정 숫자(카드 노출·클릭·/go 클릭)에서 우리 쪽 방문을 빼기 위한 꼬리표.
+ *   ?_int=1 로 한 번 열면 그 브라우저(localStorage)에 고정, ?_int=0 이면 해제
+ *   자동화 브라우저(navigator.webdriver — Playwright·Puppeteer·Selenium)는 bot
+ * 행은 그대로 보내고 표식만 붙인다. 서버(/api/track)가 UA·Referer로 한 번 더 붙인다(traffic.ts).
+ */
+function getTrafficFlags(): { internal?: true; bot?: string } {
+  if (!isBrowser()) return {};
+  const flags: { internal?: true; bot?: string } = {};
+  let q: string | null = null;
+  try {
+    q = new URLSearchParams(window.location.search).get("_int");
+  } catch {
+    // 무시
+  }
+  if (q === "1") flags.internal = true; // storage가 막혀도 그 페이지는 표식
+  try {
+    if (q === "1") window.localStorage.setItem(INTERNAL_KEY, "1");
+    else if (q === "0") window.localStorage.removeItem(INTERNAL_KEY);
+    else if (window.localStorage.getItem(INTERNAL_KEY) === "1") flags.internal = true;
+  } catch {
+    // storage 막힘(사파리 개인정보 보호 등) — 쿼리 표식만
+  }
+  try {
+    if (typeof navigator !== "undefined" && navigator.webdriver) flags.bot = "webdriver";
+  } catch {
+    // 무시
+  }
+  return flags;
+}
+
+// 이벤트가 없는 페이지(홈 등)로 ?_int=1 을 열어도 고정되게, 이 모듈이 로드될 때 한 번 읽어 둔다.
+// (InstallBanner 등 (web) 레이아웃 컴포넌트가 이 모듈을 import → 모든 웹 페이지에서 실행)
+if (isBrowser()) getTrafficFlags();
+
 export interface TrackProperties {
   post_id?: string;
   [key: string]: unknown;
@@ -84,7 +120,8 @@ export function track(event_name: string, properties: TrackProperties = {}): voi
     anon_id: getAnonId(),
     post_id,
     // surface는 모든 이벤트에 자동 첨부 (호출부가 명시하면 그 값이 우선)
-    properties: { surface: getSurface(), ...restProps },
+    // internal·bot 표식은 해당될 때만 붙는다(C360) — 일반 사용자 payload는 그대로
+    properties: { surface: getSurface(), ...restProps, ...getTrafficFlags() },
   });
 
   // sendBeacon이 가능하면 페이지 이동 직전에도 안전하게 전송
