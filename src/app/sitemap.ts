@@ -17,6 +17,9 @@ const BASE_URL = "https://umbba-radar.com";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const guideLinks = listGuideLinks();
+  const latestGuideModified = guideLinks.map(guideModifiedAt).sort().pop() ?? "2026-10-08";
+
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: BASE_URL,
@@ -44,7 +47,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${BASE_URL}/guide`,
-      lastModified: new Date(),
+      // 목록은 가이드가 바뀔 때만 바뀐다 → 가장 최근 수정한 편의 날짜 (요청 시각 아님)
+      lastModified: new Date(`${latestGuideModified}T00:00:00+09:00`),
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -70,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 시기별 가이드 — 코드에 들어 있는 정적 글이라 DB 실패와 무관하게 항상 포함.
   // lastModified = 원고의 최종 확인일(내용을 다시 확인한 날) — 수정일(문장·링크만 고친 날)이 더 늦으면 그 날.
-  for (const g of listGuideLinks()) {
+  for (const g of guideLinks) {
     staticPages.push({
       url: `${BASE_URL}/guide/${g.slug}`,
       lastModified: new Date(`${guideModifiedAt(g)}T00:00:00+09:00`),

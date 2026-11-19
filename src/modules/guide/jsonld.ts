@@ -31,7 +31,8 @@ export function guideArticleJsonLd(guide: Guide) {
     inLanguage: "ko-KR",
     url,
     mainEntityOfPage: url,
-    image: [`${GUIDE_SITE_URL}/feature-graphic.png`],
+    // 편별 공유 카드(1200×630, OG와 같은 파일)를 먼저 — 58편 모두 public/guide-og/ 에 있다. 공통 그림은 예비.
+    image: [`${GUIDE_SITE_URL}/guide-og/${guide.slug}.jpg`, `${GUIDE_SITE_URL}/feature-graphic.png`],
     datePublished: guideDateIso(guide.publishedAt),
     dateModified: guideDateIso(guideModifiedAt(guide)),
     author: PUBLISHER,

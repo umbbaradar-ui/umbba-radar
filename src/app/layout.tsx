@@ -120,6 +120,15 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        {/* 가이드 RSS — 네이버·피드 리더가 head에서 피드를 찾는다.
+            metadata.alternates.types 로 넣으면 canonical을 정하는 하위 페이지(가이드 등)에서
+            alternates 통째로 덮여 사라지므로 직접 넣는다. */}
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title="엄빠레이더 시기별 가이드"
+          href="https://umbba-radar.com/guide/rss.xml"
+        />
         {/* JSON-LD 구조화 데이터 — 검색엔진이 사이트 정체성/검색 박스 인식 */}
         <script
           type="application/ld+json"
