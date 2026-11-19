@@ -508,14 +508,15 @@ export const GUIDE_CATALOG: GuideLink[] = [
   },
   {
     "slug": "daycare-entry-prep",
-    "title": "어린이집 입소 준비, 서류는 무엇을 내나요?",
+    "title": "어린이집 입소 준비물·서류, 무엇을 챙기나요?",
     "label": "어린이집 입소 서류",
     "category": "todo",
     "stages": [
       "infant",
       "toddler"
     ],
-    "checkedAt": "2026-10-30"
+    "checkedAt": "2026-10-30",
+    "updatedAt": "2026-11-19"
   },
   {
     "slug": "first-birthday-todo",
