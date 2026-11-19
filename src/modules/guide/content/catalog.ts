@@ -302,13 +302,14 @@ export const GUIDE_CATALOG: GuideLink[] = [
   },
   {
     "slug": "before-birth-todo",
-    "title": "출산 한 달 전, 미리 해둘 일은 무엇인가요?",
+    "title": "출산 전 할일 리스트, 한 달 전 기한과 입원 준비물은?",
     "label": "출산 한 달 전",
     "category": "todo",
     "stages": [
       "pregnancy"
     ],
-    "checkedAt": "2026-10-08"
+    "checkedAt": "2026-10-08",
+    "updatedAt": "2026-11-19"
   },
   {
     "slug": "birth-prep-list",
@@ -392,13 +393,14 @@ export const GUIDE_CATALOG: GuideLink[] = [
   },
   {
     "slug": "weaning-start",
-    "title": "이유식 시작, 공식 권고는 몇 개월인가요?",
+    "title": "이유식 시작시기, 공식 권고는 몇 개월인가요?",
     "label": "이유식 시작",
     "category": "safety",
     "stages": [
       "infant"
     ],
-    "checkedAt": "2026-10-08"
+    "checkedAt": "2026-10-08",
+    "updatedAt": "2026-11-19"
   },
   {
     "slug": "pregnant-perks",

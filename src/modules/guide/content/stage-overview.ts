@@ -185,7 +185,7 @@ const guide: Guide = {
     },
     {
       "type": "p",
-      "text": "자세히 보기: [육아휴직 급여](/guide/parental-leave-pay), [어린이집 입소대기](/guide/daycare-waitlist), [영유아 건강검진](/guide/infant-checkup)"
+      "text": "자세히 보기: [육아휴직 급여](/guide/parental-leave-pay), [어린이집 입소대기](/guide/daycare-waitlist), [영유아 건강검진](/guide/infant-checkup), [이유식 시작](/guide/weaning-start)"
     },
     {
       "type": "h2",

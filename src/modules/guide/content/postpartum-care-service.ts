@@ -126,6 +126,10 @@ const guide: Guide = {
       ]
     },
     {
+      "type": "p",
+      "text": "출산 전에 기한이 있는 다른 일과 입원 준비물은 [출산 한 달 전 할 일](/guide/before-birth-todo)에 모았어요."
+    },
+    {
       "type": "h2",
       "id": "sec-3",
       "text": "며칠 받고, 정부지원금은 얼마인가요?"
