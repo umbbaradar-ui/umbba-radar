@@ -4,6 +4,7 @@
 // 본문/등록시간 제거, 3일내 신규는 NEW 배지로
 // ============================================
 
+import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import type { Post } from "@/shared/types/post";
@@ -41,19 +42,22 @@ export function PostCard({ post, status }: Props) {
         <div className="relative aspect-square w-full overflow-hidden bg-slate-100">
           {post.thumbnail_url ? (
             <>
-              {/* 블러 백드롭 (같은 이미지) */}
-              <div
-                className="absolute inset-0 scale-110 bg-cover bg-center opacity-80 blur-2xl"
-                style={{ backgroundImage: `url(${post.thumbnail_url})` }}
+              {/* 블러 백드롭 — 48px 축소본(원본 재다운로드 방지, 11/27 egress 초과 대응) */}
+              <Image
+                src={post.thumbnail_url}
+                alt=""
                 aria-hidden="true"
+                fill
+                sizes="48px"
+                className="scale-110 object-cover opacity-80 blur-2xl"
               />
-              {/* 전경 이미지 — 잘림 없이 contain */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              {/* 전경 이미지 — 잘림 없이 contain, 카드 폭에 맞춘 축소본 */}
+              <Image
                 src={post.thumbnail_url}
                 alt={post.title}
-                loading="lazy"
-                className="relative h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]"
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+                className="object-contain transition duration-500 group-hover:scale-[1.03]"
               />
             </>
           ) : (

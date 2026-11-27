@@ -27,6 +27,7 @@
 // previewMode 지정 시(/test 미리보기 페이지) 상단에 상태 스위처 노출.
 // ============================================
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type {
@@ -1104,14 +1105,14 @@ function PostCardCompact({ post }: { post: Post }) {
       href={`/post/${post.id}`}
       className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-[0_2px_12px_rgba(15,23,42,0.06)] transition hover:shadow-[0_6px_20px_rgba(15,23,42,0.10)]"
     >
-      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
         {post.thumbnail_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={post.thumbnail_url}
             alt=""
-            loading="lazy"
-            className="h-full w-full object-cover"
+            fill
+            sizes="56px"
+            className="object-cover"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-lg">

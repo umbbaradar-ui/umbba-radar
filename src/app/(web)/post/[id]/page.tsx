@@ -4,6 +4,7 @@
 // ============================================
 
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { getPost } from "@/modules/content/service";
@@ -144,18 +145,23 @@ export default async function PostDetailPage({ params }: PageProps) {
           <div className="relative aspect-square w-full overflow-hidden bg-gray-100">
             {post.thumbnail_url && (
               <>
-                {/* 블러 백드롭 */}
-                <div
-                  className="absolute inset-0 scale-110 bg-cover bg-center opacity-80 blur-2xl"
-                  style={{ backgroundImage: `url(${post.thumbnail_url})` }}
+                {/* 블러 백드롭 — 48px 축소본 */}
+                <Image
+                  src={post.thumbnail_url}
+                  alt=""
                   aria-hidden="true"
+                  fill
+                  sizes="48px"
+                  className="scale-110 object-cover opacity-80 blur-2xl"
                 />
                 {/* 전경 이미지 (잘림 없이 contain) */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={post.thumbnail_url}
                   alt={post.title}
-                  className="relative h-full w-full object-contain"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 768px"
+                  className="object-contain"
                 />
               </>
             )}

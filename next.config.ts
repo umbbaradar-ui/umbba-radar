@@ -10,7 +10,10 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // 메인 카드 이미지 사이즈 폭이 좁아서 deviceSizes 축소 → 캐시 효율 ↑
     deviceSizes: [360, 640, 750, 1080, 1200],
-    imageSizes: [64, 96, 128, 256, 384],
+    imageSizes: [48, 64, 96, 128, 256, 384],
+    // card-images 파일명은 업로드마다 고유(덮어쓰기 없음) → 변환본을 길게 캐시.
+    // Supabase가 private,no-cache를 내려 기본값이면 4시간마다 원본 재요청 = egress 재발.
+    minimumCacheTTL: 2592000, // 30일
     remotePatterns: [
       {
         protocol: "https",
