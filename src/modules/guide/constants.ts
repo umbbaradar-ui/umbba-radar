@@ -49,3 +49,11 @@ export function guideModifiedAt(g: { checkedAt: string; updatedAt?: string }): s
 export function guideDateIso(ymd: string): string {
   return `${ymd}T00:00:00+09:00`;
 }
+
+/**
+ * 가이드 '화면 진입' 숨김 (2026-12-01 은재·와이프 요청: 글은 지금 필요 없음 — 기능은 유지, 노출만 가림).
+ * true 면 홈 허브 줄·막달 준비물 줄·탐색 시기 칩·/go 가이드 칸이 안 보인다.
+ * /guide 페이지 자체·sitemap·RSS·llms.txt 는 그대로 → 검색엔진으로 들어오는 길은 살아 있다.
+ * 다시 꺼내려면 false 로 바꾸면 끝(나중에 커뮤니티 글처럼 쓸 수 있게 코드 보존).
+ */
+export const GUIDE_UI_ENTRY_HIDDEN = true;

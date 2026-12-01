@@ -10,6 +10,7 @@ import Link from "next/link";
 import { track } from "@/modules/analytics/service";
 import type { StageCategory } from "@/shared/types/post";
 import { STAGE_LABELS } from "@/shared/types/post";
+import { GUIDE_UI_ENTRY_HIDDEN } from "../constants";
 import { GUIDE_CATALOG } from "../content/catalog";
 
 const PREP_SLUG = "birth-prep-list";
@@ -22,6 +23,7 @@ export function GuideStageLinks({
   stage: StageCategory;
   limit?: number;
 }) {
+  if (GUIDE_UI_ENTRY_HIDDEN) return null;
   const inStage = GUIDE_CATALOG.filter((g) => g.stages.includes(stage));
   if (inStage.length === 0) return null;
   // 출산 준비물(제휴 카드가 있는 편)은 해당 시기 칩 줄 맨 앞에 — 나머지 순서는 그대로
@@ -62,6 +64,7 @@ export function GuideStageLinks({
 
 /** 홈 시기 허브 아래: 가이드 목록 진입 한 줄 */
 export function GuideHubLink() {
+  if (GUIDE_UI_ENTRY_HIDDEN) return null;
   if (GUIDE_CATALOG.length === 0) return null;
   return (
     <Link

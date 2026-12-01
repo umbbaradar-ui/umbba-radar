@@ -39,6 +39,7 @@ import type {
 import { STAGE_LABELS } from "@/shared/types/post";
 import { PostCard } from "@/modules/content/ui/PostCard";
 import { GuideHubLink } from "@/modules/guide/ui/GuideStageLinks";
+import { GUIDE_UI_ENTRY_HIDDEN } from "@/modules/guide/constants";
 import { CardSlot } from "@/modules/analytics/ui/CardSlot";
 import { AdSlot } from "@/modules/advertising/ui/AdSlot";
 import { VISITED_LIST_KEY } from "@/modules/content/ui/BackToListLink";
@@ -537,7 +538,7 @@ export function HomeView({
         />
 
         {/* 1-b. 막달 준비(임신 32주~예정일 전날) — 출산 준비물 체크리스트 한 줄 (C219) */}
-        {prepDue && (
+        {prepDue && !GUIDE_UI_ENTRY_HIDDEN && (
           <Link
             href="/guide/birth-prep-list"
             data-track-zone="home_prep"

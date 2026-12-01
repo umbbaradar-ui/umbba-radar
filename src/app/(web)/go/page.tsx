@@ -10,6 +10,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AD_BADGE_LABEL } from "@/modules/guide/disclosure";
+import { GUIDE_UI_ENTRY_HIDDEN } from "@/modules/guide/constants";
 import { GoTracker } from "@/modules/go/GoTracker";
 import { buildGoHub } from "@/modules/go/hub";
 
@@ -34,7 +35,7 @@ export default function GoPage() {
         <h1 className="mt-0.5 text-[22px] font-extrabold tracking-tight text-slate-900">이번 주 링크</h1>
       </header>
 
-      {hub.thisWeek.length > 0 && (
+      {!GUIDE_UI_ENTRY_HIDDEN && hub.thisWeek.length > 0 && (
         <section aria-labelledby="go-week" className="mb-7" data-go-section="week">
           <h2 id="go-week" className="mb-2.5 text-[15px] font-bold text-slate-800">
             이번 주 릴스·카드뉴스에서 말한 것
@@ -65,7 +66,7 @@ export default function GoPage() {
         </section>
       )}
 
-      {hub.cards.length > 0 && (
+      {!GUIDE_UI_ENTRY_HIDDEN && hub.cards.length > 0 && (
         <section aria-labelledby="go-cards" className="mb-8" data-go-section="cards">
           <h2 id="go-cards" className="mb-1 text-[15px] font-bold text-slate-800">
             출산·육아 준비 체크
