@@ -271,7 +271,7 @@ export default async function PostDetailPage({ params }: PageProps) {
             sourceUrl={post.source_url}
             className="block w-full rounded-xl bg-slate-900 px-4 py-4 text-center text-sm font-bold text-white transition hover:bg-slate-800"
           >
-            원문 보러 가기 →
+            신청하러 가기 →
           </ExternalLinkButton>
 
           {/* 공유 — 바이럴 핵심. 배우자·지인에게 카드 전달 (앱 내 신청 X, 발견·공유만) */}
