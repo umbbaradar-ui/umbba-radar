@@ -261,7 +261,7 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "출생신고",
-      "url": "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?ccfNo=2&cciNo=1&cnpClsNo=1&csmSeq=707",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=707&itrfldNo=2&itritmNo=1&itrrlNo=1",
       "checkedAt": "2026-10-08"
     },
     {

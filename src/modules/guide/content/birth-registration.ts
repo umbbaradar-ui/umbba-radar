@@ -195,13 +195,13 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "출생신고(신고기한·신고장소·첨부서류)",
-      "url": "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?ccfNo=2&cciNo=1&cnpClsNo=1&csmSeq=707",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=707&itrfldNo=2&itritmNo=1&itrrlNo=1",
       "checkedAt": "2026-10-08"
     },
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "출생정보의 제출과 출생사실의 통보(2026.9.15 기준)",
-      "url": "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?ccfNo=2&cciNo=1&cnpClsNo=1&csmSeq=1830",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1830&itrfldNo=2&itritmNo=1&itrrlNo=1",
       "checkedAt": "2026-10-08"
     },
     {

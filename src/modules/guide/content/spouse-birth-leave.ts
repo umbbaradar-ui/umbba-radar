@@ -246,9 +246,9 @@ const guide: Guide = {
       "checkedAt": "2026-10-08"
     },
     {
-      "org": "고용24",
-      "title": "배우자 출산휴가와 배우자 출산휴가급여(최종 수정 2026.2.5)",
-      "url": "https://www.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000395",
+      "org": "찾기쉬운 생활법령정보",
+      "title": "배우자 출산전후휴가 급여(신청 방법·기한)",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1380&itrfldNo=1&itritmNo=2&itrrlNo=2",
       "checkedAt": "2026-10-08"
     },
     {

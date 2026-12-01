@@ -182,7 +182,7 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "다자녀가구 > 자동차 취득세 경감",
-      "url": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=1126&ccfNo=6&cciNo=1&cnpClsNo=1",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1126&itrfldNo=6&itritmNo=1&itrrlNo=1",
       "checkedAt": "2026-10-30"
     },
     {
@@ -218,7 +218,7 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "자녀세액공제 나이 기준(2026.9.15 기준)",
-      "url": "https://www.easylaw.go.kr/CSP/OnhunqueansInfoRetrieve.laf?onhunqnaAstSeq=97&onhunqueSeq=5206",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1126&itrfldNo=6&itritmNo=2&itrrlNo=1#qa-97-5206",
       "checkedAt": "2026-10-08"
     }
   ]

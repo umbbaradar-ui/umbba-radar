@@ -146,19 +146,19 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "어린이집의 관리: 건강관리 및 응급조치",
-      "url": "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=626&ccfNo=2&cciNo=2&cnpClsNo=1",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=626&itrfldNo=2&itritmNo=2&itrrlNo=1",
       "checkedAt": "2026-10-30"
     },
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "영유아 건강관리 지원(예방접종 확인)",
-      "url": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=626&ccfNo=3&cciNo=2&cnpClsNo=1",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=626&itrfldNo=3&itritmNo=2&itrrlNo=1",
       "checkedAt": "2026-10-30"
     },
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "보육료 지원 신청 및 국민행복카드",
-      "url": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=626&ccfNo=2&cciNo=3&cnpClsNo=2",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=626&itrfldNo=2&itritmNo=3&itrrlNo=2",
       "checkedAt": "2026-10-30"
     },
     {

@@ -218,7 +218,7 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "신혼부부 > 양육수당",
-      "url": "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=1112&ccfNo=4&cciNo=2&cnpClsNo=1",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1112&itrfldNo=4&itritmNo=2&itrrlNo=1",
       "checkedAt": "2026-10-08"
     }
   ]

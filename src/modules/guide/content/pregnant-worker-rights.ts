@@ -188,13 +188,13 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "임산부의 근로보호 > 임산부를 위한 근무환경",
-      "url": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=1379&ccfNo=2&cciNo=2&cnpClsNo=1",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1379&itrfldNo=2&itritmNo=2&itrrlNo=1",
       "checkedAt": "2026-10-29"
     },
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "유산・사산휴가 사용",
-      "url": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=1379&ccfNo=3&cciNo=2&cnpClsNo=1",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1379&itrfldNo=3&itritmNo=2&itrrlNo=1",
       "checkedAt": "2026-10-29"
     },
     {
@@ -206,13 +206,13 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "임신 중 근로자 지원 > 안전한 근로환경 지원",
-      "url": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=2604&ccfNo=1&cciNo=3&cnpClsNo=2",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=2604&itrfldNo=1&itritmNo=3&itrrlNo=2",
       "checkedAt": "2026-10-29"
     },
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "해고 시기의 제한",
-      "url": "https://easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=514&ccfNo=4&cciNo=1&cnpClsNo=1",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=514&itrfldNo=4&itritmNo=1&itrrlNo=1",
       "checkedAt": "2026-10-29"
     }
   ]

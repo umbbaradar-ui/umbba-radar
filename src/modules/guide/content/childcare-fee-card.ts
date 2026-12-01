@@ -207,7 +207,7 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "영유아 보육 > 어린이집 보육료 지원",
-      "url": "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=626&ccfNo=2&cciNo=3&cnpClsNo=2",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=626&itrfldNo=2&itritmNo=3&itrrlNo=2",
       "checkedAt": "2026-10-30"
     },
     {

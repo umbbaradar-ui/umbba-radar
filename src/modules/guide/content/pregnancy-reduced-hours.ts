@@ -178,7 +178,7 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "임신기 근로시간 단축의 허용·위반 시 제재",
-      "url": "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?ccfNo=2&cciNo=2&cnpClsNo=1&csmSeq=1379&popMenu=ov",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1379&itrfldNo=2&itritmNo=2&itrrlNo=1",
       "checkedAt": "2026-10-08"
     },
     {

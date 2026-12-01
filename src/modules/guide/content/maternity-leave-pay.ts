@@ -165,15 +165,15 @@ const guide: Guide = {
       "checkedAt": "2026-10-08"
     },
     {
-      "org": "고용24",
-      "title": "출산전후휴가와 출산전후휴가급여(최종 수정 2026.2.5)",
-      "url": "https://www.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000406",
+      "org": "찾기쉬운 생활법령정보",
+      "title": "출산전후휴가 기간의 급여(신청 방법·기한)",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1379&itrfldNo=3&itritmNo=1&itrrlNo=2",
       "checkedAt": "2026-10-08"
     },
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "출산전후휴가 급여의 지급 금액 및 지급 제한(2026.9.15 기준)",
-      "url": "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=1379&ccfNo=3&cciNo=1&cnpClsNo=3",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1379&itrfldNo=3&itritmNo=1&itrrlNo=3",
       "checkedAt": "2026-10-08"
     },
     {

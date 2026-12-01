@@ -193,8 +193,8 @@ const guide: Guide = {
   "sources": [
     {
       "org": "고용24",
-      "title": "육아휴직 급여 제도 안내(최종 수정 2025.9.15)",
-      "url": "https://www.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000402",
+      "title": "육아휴직급여 제도 안내(최종 수정 2026.10.22)",
+      "url": "https://www.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systClId=SC00000251&systId=SI00000571",
       "checkedAt": "2026-10-08"
     },
     {

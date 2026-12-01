@@ -152,13 +152,13 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "화장품의 표시·광고: 부당한 표시·광고행위 등의 금지",
-      "url": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=1301&ccfNo=4&cciNo=2&cnpClsNo=1",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1301&itrfldNo=4&itritmNo=2&itrrlNo=1",
       "checkedAt": "2026-10-29"
     },
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "화장품 표시·광고 주의사항(소비자 문답)",
-      "url": "https://www.easylaw.go.kr/CSP/OnhunqueansInfoRetrieve.laf?onhunqueSeq=5420&onhunqnaAstSeq=88&targetRow=51&sortType=CTS&pagingType=large",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1301&itrfldNo=4&itritmNo=2&itrrlNo=1#qa-88-5420",
       "checkedAt": "2026-10-29"
     },
     {

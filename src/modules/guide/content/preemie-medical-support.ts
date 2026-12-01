@@ -191,7 +191,7 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "임산부 > 아기 건강 챙기기 > 의료비 지원",
-      "url": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=735&ccfNo=3&cciNo=4&cnpClsNo=2",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=735&itrfldNo=3&itritmNo=4&itrrlNo=2",
       "checkedAt": "2026-10-30"
     }
   ]

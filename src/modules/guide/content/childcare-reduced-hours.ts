@@ -191,8 +191,8 @@ const guide: Guide = {
   "sources": [
     {
       "org": "고용24",
-      "title": "육아기 근로시간 단축과 단축급여(최종 수정 2026.9.18)",
-      "url": "https://www.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000397",
+      "title": "육아기 근로시간 단축과 육아기 근로시간 단축 급여(최종 수정 2026.11.19)",
+      "url": "https://www.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000551",
       "checkedAt": "2026-10-08"
     },
     {
@@ -233,8 +233,8 @@ const guide: Guide = {
     },
     {
       "org": "고용24",
-      "title": "육아휴직 등 지원금(사업주, 최종 수정 2025.12.31)",
-      "url": "https://www.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000398",
+      "title": "육아기 근로시간 단축 지원금(사업주, 최종 수정 2026.11.9)",
+      "url": "https://www.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000574",
       "checkedAt": "2026-10-08"
     }
   ]

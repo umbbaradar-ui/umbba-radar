@@ -217,7 +217,7 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "임산부 > 고위험 임산부 의료비 지원",
-      "url": "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=735&ccfNo=2&cciNo=2&cnpClsNo=4",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=735&itrfldNo=2&itritmNo=2&itrrlNo=4",
       "checkedAt": "2026-10-29"
     }
   ]

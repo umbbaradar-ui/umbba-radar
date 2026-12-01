@@ -199,7 +199,7 @@ const guide: Guide = {
     {
       "org": "찾기쉬운 생활법령정보",
       "title": "연말정산 시 자녀 수에 따른 세액공제(2026.9.15 기준)",
-      "url": "https://www.easylaw.go.kr/CSP/OnhunqueansInfoRetrieve.laf?onhunqnaAstSeq=97&onhunqueSeq=5206",
+      "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1126&itrfldNo=6&itritmNo=2&itrrlNo=1#qa-97-5206",
       "checkedAt": "2026-10-08"
     },
     {
