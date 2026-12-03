@@ -15,11 +15,13 @@ interface Props {
   post: Post;
   /** 사용자 체크 상태 — 메인 그리드에서 신청/관심 구분 표시용 (옵션) */
   status?: "applied" | "interested" | null;
+  /** 첫 화면에 보이는 카드만 true — 지연 로딩 대신 바로 받아 첫 화면 이미지 빈칸·렉을 줄인다 */
+  priority?: boolean;
 }
 
 const NEW_THRESHOLD_MS = 3 * 24 * 60 * 60 * 1000;
 
-export function PostCard({ post, status }: Props) {
+export function PostCard({ post, status, priority = false }: Props) {
   const dday = calcDDay(post.deadline);
   const isReview = post.kind === "review";
   const isNew =
@@ -57,6 +59,7 @@ export function PostCard({ post, status }: Props) {
                 alt={post.title}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+                priority={priority}
                 className="object-contain transition duration-500 group-hover:scale-[1.03]"
               />
             </>

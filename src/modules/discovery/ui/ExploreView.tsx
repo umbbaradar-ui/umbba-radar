@@ -570,7 +570,7 @@ export function ExploreView({
                     ...(myChildSplit ? { section: i < myChildSplit.mine.length ? "mine" : "all_ages" } : {}),
                   }}
                 >
-                  <PostCard post={post} status={cardStatus(post.id)} />
+                  <PostCard post={post} status={cardStatus(post.id)} priority={i < 4} />
                 </CardSlot>
               </Fragment>
             ))}

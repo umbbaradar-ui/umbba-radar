@@ -142,7 +142,7 @@ export function InstallBanner() {
             {/* 마스코트 — 브랜드 통일 (📡 emoji 대체) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/bear-mascot.png"
+              src="/bear-mascot-280.webp"
               alt=""
               width={36}
               height={36}

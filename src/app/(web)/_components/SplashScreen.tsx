@@ -75,7 +75,7 @@ export function SplashScreen() {
       <div className="flex flex-1 flex-col items-center justify-center gap-5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/bear-mascot.png"
+          src="/bear-mascot-280.webp"
           alt=""
           width={140}
           height={140}
