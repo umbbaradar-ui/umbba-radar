@@ -20,7 +20,7 @@ import { MoreView } from "./_components/MoreView";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "전체 | 엄빠레이더",
+  title: "메뉴 | 엄빠레이더",
   robots: { index: false, follow: true },
 };
 

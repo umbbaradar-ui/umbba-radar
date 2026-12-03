@@ -624,7 +624,7 @@ export function HomeView({
       {/* 5. 추천 픽 — '곰이 고른 추천' */}
       {radarPick.items.length > 0 && (
         <section className="mb-6">
-          <SectionHeader icon="star" title="곰이 고른 추천" />
+          <SectionHeader icon="star" title="엄빠곰이 고른 추천" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:gap-4">
             {radarPick.items.map((p, i) => (
               <div key={p.id} className="relative">

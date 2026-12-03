@@ -94,7 +94,7 @@ export function MoreView({
 
   return (
     <main className="mx-auto max-w-md px-4 pb-6 pt-3">
-      <h1 className="mb-3 px-1 text-[22px] text-cocoa">전체</h1>
+      <h1 className="mb-3 px-1 text-[22px] text-cocoa">메뉴</h1>
 
       {/* 1. 내 카드 */}
       <section className="flex items-center gap-3 rounded-[26px] bg-white p-4 shadow-soft">
@@ -177,7 +177,7 @@ export function MoreView({
       >
         <p className="text-xs font-extrabold text-[#9A6420]">못 본 이벤트가 있나요?</p>
         <p className="font-round mt-1 text-[15px] leading-snug text-cocoa">
-          알려 주시면 곰이
+          알려 주시면 엄빠곰이
           <br />
           확인해서 올릴게요
         </p>

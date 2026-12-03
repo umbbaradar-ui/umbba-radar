@@ -35,7 +35,7 @@ export function BottomTabNav() {
           active={isMy}
           dataTutorial="tab-my"
         />
-        <Tab href="/more" label="전체" icon="compass" active={isMore} />
+        <Tab href="/more" label="메뉴" icon="compass" active={isMore} />
       </div>
     </nav>
   );

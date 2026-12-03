@@ -31,7 +31,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: "scan-banner",
     selector: '[data-tutorial="scan-banner"]',
     title: "매일 자동으로 스캔해요",
-    body: "곰이 매일 새 혜택과 곧 마감되는 협찬을 모아드려요. 위 숫자로 ‘오늘 새로 뜬 소식’을 한눈에 알 수 있어요.",
+    body: "엄빠곰이 매일 새 혜택과 곧 마감되는 협찬을 모아드려요. 위 숫자로 ‘오늘 새로 뜬 소식’을 한눈에 알 수 있어요.",
     placement: "below",
     optional: true,
   },
@@ -78,6 +78,6 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: "outro",
     title: "이제 시작해볼까요?",
-    body: "이 설명은 ‘전체 → 사용법’에서 언제든 다시 볼 수 있어요. 좋은 혜택 많이 챙겨가세요!",
+    body: "이 설명은 ‘메뉴 → 사용법’에서 언제든 다시 볼 수 있어요. 좋은 혜택 많이 챙겨가세요!",
   },
 ];

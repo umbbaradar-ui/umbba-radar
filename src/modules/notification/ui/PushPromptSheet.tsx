@@ -245,7 +245,7 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
               {result === "denied"
                 ? "브라우저에서 알림을 막았어요. 주소창 자물쇠 → 알림 → 허용으로 바꾸면 켤 수 있어요."
-                : "언제든 전체 → 푸시 알림 설정에서 켤 수 있어요."}
+                : "언제든 메뉴 → 푸시 알림 설정에서 켤 수 있어요."}
             </p>
             <button
               type="button"
