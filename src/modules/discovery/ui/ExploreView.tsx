@@ -38,6 +38,15 @@ import { sortPosts } from "@/modules/discovery/service";
 import type { SortMode } from "@/modules/content/service";
 import { track } from "@/modules/analytics/service";
 import { GuideStageLinks } from "@/modules/guide/ui/GuideStageLinks";
+import { GUIDE_CATALOG } from "@/modules/guide/content/catalog";
+import { GUIDE_UI_ENTRY_HIDDEN } from "@/modules/guide/constants";
+import { getGuideAffiliate, hasAffiliateLinks } from "@/modules/guide/affiliate";
+import { AD_BADGE_LABEL } from "@/modules/guide/disclosure";
+import {
+  EXPLORE_BRIDGE_MODE,
+  isBridgeEnabled,
+  resolveGuideBridge,
+} from "@/modules/discovery/guideBridge";
 import {
   listUserPostStatuses,
   subscribe,
@@ -62,6 +71,12 @@ interface FilterState {
 }
 
 const CHUNK = 24;
+
+// 검색어 → 준비 체크리스트 가이드 다리(C546 · 0012). 배포된 가이드만(미배포 slug 숨김).
+const LIVE_GUIDE_SLUGS: ReadonlySet<string> = new Set(GUIDE_CATALOG.map((g) => g.slug));
+const BRIDGE_ON = isBridgeEnabled(EXPLORE_BRIDGE_MODE, GUIDE_UI_ENTRY_HIDDEN);
+/** 타이핑 중간 글자('카시'→'카시트')에 view 가 찍히지 않게 멈춘 뒤에만 센다 */
+const BRIDGE_VIEW_DELAY_MS = 700;
 
 // 스크롤·로드 위치 복원 (테스터 피드백: "상세·원문 다녀오면 처음부터 다시 무한 내리기")
 // - RESTORE_KEY: 마지막 탐색 상태(필터 URL·스크롤·로드 청크) 스냅샷
@@ -385,6 +400,31 @@ export function ExploreView({
     setFilters((f) => ({ ...f, stages: [], types: [], topic: "all", today: false }));
   }
 
+  // 검색 다리 — 결과 목록·순서와 무관한 위 1줄. 검색어(q_norm)당 view 1회.
+  const bridge = useMemo(() => {
+    if (!BRIDGE_ON || !filters.q.trim()) return null;
+    const hit = resolveGuideBridge(filters.q, LIVE_GUIDE_SLUGS);
+    if (!hit) return null;
+    const aff = hit.kind === "prep" ? getGuideAffiliate(hit.slug) : null;
+    return { ...hit, sponsored: Boolean(aff && hasAffiliateLinks(aff)) };
+  }, [filters.q]);
+  const bridgeSeenRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!bridge) return;
+    const key = bridge.qNorm;
+    if (bridgeSeenRef.current.has(key)) return;
+    const t = window.setTimeout(() => {
+      bridgeSeenRef.current.add(key);
+      track("explore_guide_bridge_view", {
+        q_norm: bridge.qNorm,
+        slug: bridge.slug,
+        kind: bridge.kind,
+        sponsored: bridge.sponsored,
+      });
+    }, BRIDGE_VIEW_DELAY_MS);
+    return () => window.clearTimeout(t);
+  }, [bridge]);
+
   const cardStatus = (id: string) =>
     statusHydrated ? statusMap[id] ?? null : null;
 
@@ -529,6 +569,36 @@ export function ExploreView({
         {shown.length}건
         {filters.today && " · 오늘 등록"}
       </p>
+
+      {/* 검색어 → 준비 체크리스트 가이드 1줄 (C546 · 0012). 결과 카드 목록·순서는 그대로 */}
+      {bridge && (
+        <Link
+          href={bridge.href}
+          data-track-zone="explore_guide_bridge"
+          data-bridge-slug={bridge.slug}
+          data-bridge-kind={bridge.kind}
+          data-mode={bridge.sponsored ? "affiliate" : "checklist"}
+          onClick={() =>
+            track("explore_guide_bridge_click", {
+              q_norm: bridge.qNorm,
+              slug: bridge.slug,
+              kind: bridge.kind,
+              sponsored: bridge.sponsored,
+            })
+          }
+          className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs ring-1 ring-rose-200 hover:bg-rose-50"
+        >
+          <span className="flex min-w-0 items-center gap-1.5">
+            {bridge.sponsored && (
+              <span className="shrink-0 rounded-full bg-amber-800 px-[7px] py-0.5 text-[11px] font-extrabold text-white">
+                {AD_BADGE_LABEL}
+              </span>
+            )}
+            <span className="truncate font-bold text-slate-800">{bridge.lead}</span>
+          </span>
+          <span className="shrink-0 font-bold text-rose-600">{bridge.cta}</span>
+        </Link>
+      )}
 
       {/* 필터 적용 시 광고 슬롯 (기존 홈의 category_top 자리 승계, Phase 1 = null) */}
       {activeFilterCount > 0 && (
