@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -9,14 +9,16 @@ import "./globals.css";
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-PR2K864P";
 const GTM_ENABLED = Boolean(GTM_ID) && process.env.NODE_ENV === "production";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// 제목·큰 숫자 전용 둥근 글꼴 — 나눔스퀘어라운드 ExtraBold (네이버, SIL OFL 1.1).
+// 자체 호스팅: KS X 1001 한글 2,350자 + 영숫자·기호만 남긴 서브셋(약 160KB).
+// 본문은 Pretendard(globals.css) 그대로. Geist는 실사용이 없어 제거(2026-12-03).
+const roundFont = localFont({
+  src: "./fonts/NanumSquareRoundEB-subset.woff2",
+  weight: "800",
+  style: "normal",
+  display: "swap",
+  variable: "--font-round-src",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -102,7 +104,7 @@ const WEBSITE_JSON_LD = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FB7185",
+  themeColor: "#F4667C",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -117,7 +119,7 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${roundFont.variable} h-full antialiased`}
     >
       <head>
         {/* 가이드 RSS — 네이버·피드 리더가 head에서 피드를 찾는다.
@@ -159,7 +161,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           자식의 position: fixed containing block이 깨져 BottomTabNav 등이
           스크롤과 함께 움직이는 현상 있음. sticky footer 패턴은 (web)/layout
           내부 wrapper에서 처리. */}
-      <body className="min-h-dvh bg-amber-50/40">
+      <body className="min-h-dvh bg-paper">
         {/* GTM noscript fallback — JS 차단 사용자도 페이지뷰 추적 */}
         {GTM_ENABLED && (
           <noscript>

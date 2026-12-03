@@ -1,61 +1,44 @@
 // ============================================
-// 엄빠레이더 로고 — 안테나 곰돌이 미니 SVG
-// 컨셉: 안테나에 하트 단 동그란 곰돌이 (마스코트 미니 버전)
-// 22px 같은 작은 사이즈에서도 또렷하게 보이도록 단순화
-// 색상은 SVG 내부에 고정 (마스코트 브랜드 톤). className은 size/위치 조정용
+// 엄빠레이더 로고 — 3D 곰 얼굴 (원형)
+// 2026-12-03 디자인 개편: 하트 안테나 납작 SVG 곰 → 앱 아이콘과 같은 3D 곰 얼굴.
+// 이미지: public/bear/face-96.webp (96px, 약 3KB). 48px 이하로 쓰므로 2x 대응.
+// className은 크기·위치·테두리 조정용 (예전 text-* 색 클래스는 무시돼도 무방).
 // ============================================
+
+import Image from "next/image";
 
 interface Props {
   size?: number;
   className?: string;
+  /** 첫 화면(헤더 등)에서 바로 보이는 자리면 true */
+  priority?: boolean;
 }
 
-export function Logo({ size = 24, className }: Props) {
+export const BEAR_FACE_SRC = "/bear/face-96.webp";
+
+export function Logo({ size = 24, className, priority }: Props) {
   return (
-    <svg
+    <Image
+      src={BEAR_FACE_SRC}
+      alt=""
+      aria-hidden="true"
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      className={className}
-      aria-hidden="true"
-    >
-      {/* 안테나 라인 */}
-      <rect x="11.5" y="3.4" width="1" height="2.6" fill="#9B6B7C" rx="0.4" />
-
-      {/* 안테나 위 하트 */}
-      <path
-        d="M12 2.6 C 11.4 1.9, 10.4 2, 10.4 2.9 C 10.4 3.7, 12 4.6, 12 4.6 C 12 4.6, 13.6 3.7, 13.6 2.9 C 13.6 2, 12.6 1.9, 12 2.6 Z"
-        fill="#FB7185"
-      />
-
-      {/* 귀 외곽 — 머리 뒤에 살짝 보이도록 먼저 그림 */}
-      <circle cx="7.2" cy="9.5" r="2.8" fill="#B89472" />
-      <circle cx="16.8" cy="9.5" r="2.8" fill="#B89472" />
-
-      {/* 머리 */}
-      <circle cx="12" cy="14" r="6.6" fill="#E5C6A6" />
-
-      {/* 귀 내부 (분홍) */}
-      <circle cx="7.2" cy="9.5" r="1.3" fill="#F4B89A" />
-      <circle cx="16.8" cy="9.5" r="1.3" fill="#F4B89A" />
-
-      {/* 볼터치 (살짝 분홍) */}
-      <ellipse cx="7" cy="15.4" rx="1.4" ry="1" fill="#FFB1C8" opacity="0.55" />
-      <ellipse cx="17" cy="15.4" rx="1.4" ry="1" fill="#FFB1C8" opacity="0.55" />
-
-      {/* 주둥이 (밝은 영역) */}
-      <ellipse cx="12" cy="16.2" rx="3" ry="2.1" fill="#F8E4CC" />
-
-      {/* 눈 */}
-      <circle cx="9.5" cy="13.2" r="1.05" fill="#2D1810" />
-      <circle cx="14.5" cy="13.2" r="1.05" fill="#2D1810" />
-      {/* 눈동자 반사 (생기) */}
-      <circle cx="9.85" cy="12.9" r="0.32" fill="white" />
-      <circle cx="14.85" cy="12.9" r="0.32" fill="white" />
-
-      {/* 코 */}
-      <ellipse cx="12" cy="15.5" rx="0.7" ry="0.5" fill="#2D1810" />
-    </svg>
+      priority={priority}
+      unoptimized
+      className={`inline-block shrink-0 rounded-full object-cover ${className ?? ""}`}
+      style={{ width: size, height: size }}
+    />
   );
+}
+
+/** 🐻 이모지 자리를 대신하는 인라인 곰 얼굴 (글자 높이에 맞춤) */
+export function BearFace({
+  size = 20,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return <Logo size={size} className={className} />;
 }

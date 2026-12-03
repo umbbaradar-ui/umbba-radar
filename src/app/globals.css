@@ -1,22 +1,84 @@
 /* 외부 @import(pretendard)는 반드시 맨 위 — `@import "tailwindcss"`가 수천 줄
    CSS로 인라인 전개되므로, 그 아래 두면 "규칙 뒤 @import"가 되어 파싱 에러.
-   Pretendard = 한글 가독성·미감 표준 웹 폰트. */
+   Pretendard = 한글 가독성·미감 표준 웹 폰트 (본문). */
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css");
 @import "tailwindcss";
 
+/* ============================================
+   브랜드 색 토큰 (2026-12-03 디자인 개편)
+   3D 곰 이미지에서 뽑은 색. Tailwind 기본 팔레트 이름 대신 이 토큰을 쓴다.
+     paper   바탕            #FFF6F3
+     blush   곰 배경 분홍    #FFE0E7
+     accent  강조            #F4667C (진한 글씨용 accent-deep #E24E67)
+     cream   안테나 크림     #FFF3C9
+     fur     곰 털           #E6BEAA
+     cocoa   글씨·진한 버튼  #3B2A25
+     muted   흐린 글씨       #8C7770
+     line    테두리          #F4E4DF
+   ============================================ */
 :root {
-  --background: #fffbeb;
-  --foreground: #171717;
+  --background: #fff6f3;
+  --foreground: #3b2a25;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans:
-    "Pretendard Variable", Pretendard, var(--font-geist-sans), -apple-system,
-    BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Apple SD Gothic Neo",
-    "Noto Sans KR", "Malgun Gothic", sans-serif;
-  --font-mono: var(--font-geist-mono);
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", sans-serif;
+  /* 제목·큰 숫자 전용 둥근 글꼴 (layout.tsx next/font/local → --font-round-src) */
+  --font-round: var(--font-round-src), "Pretendard Variable", Pretendard,
+    -apple-system, "Apple SD Gothic Neo", sans-serif;
+}
+
+@theme {
+  --color-paper: #fff6f3;
+  --color-blush: #ffe0e7;
+  --color-accent: #f4667c;
+  --color-accent-deep: #e24e67;
+  --color-cream: #fff3c9;
+  --color-fur: #e6beaa;
+  --color-cocoa: #3b2a25;
+  --color-muted: #8c7770;
+  --color-line: #f4e4df;
+  --shadow-soft: 0 6px 20px rgba(120, 60, 50, 0.08);
+}
+
+/* ============================================
+   사용자 화면 팔레트 치환 (관리자 화면 제외)
+   (web) 레이아웃이 .umbba-web 래퍼 + body 직속 표식(.umbba-web-mark)을 둔다.
+   그 아래(포털 모달 포함)에서만 Tailwind slate·rose 단계를 브랜드 톤으로 바꾼다:
+     slate(푸른 회색) → 코코아 계열 따뜻한 회색 (900 = cocoa, 500 = muted)
+     rose  → 강조 #F4667C 계열 (500 = accent)
+   상태색(red 경고·emerald 성공·amber 마감추정)은 그대로 둔다.
+   관리자(/admin)는 표식이 없어 기존 팔레트 유지.
+   ============================================ */
+.umbba-web,
+body:has(.umbba-web-mark) {
+  --color-slate-50: #fcf7f5;
+  --color-slate-100: #f6ece8;
+  --color-slate-200: #ecded8;
+  --color-slate-300: #d8c7c0;
+  --color-slate-400: #a8958e;
+  --color-slate-500: #8c7770;
+  --color-slate-600: #6f5a53;
+  --color-slate-700: #574540;
+  --color-slate-800: #46342f;
+  --color-slate-900: #3b2a25;
+  --color-slate-950: #2a1d19;
+
+  --color-rose-50: #fff2f4;
+  --color-rose-100: #ffe0e7;
+  --color-rose-200: #fdccd5;
+  --color-rose-300: #fbaab8;
+  --color-rose-400: #f8879a;
+  --color-rose-500: #f4667c;
+  --color-rose-600: #e24e67;
+  --color-rose-700: #c63d56;
+  --color-rose-800: #a02f45;
+  --color-rose-900: #7f2638;
 }
 
 html,
@@ -26,6 +88,14 @@ body {
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: contain;
+}
+
+/* 페이지·섹션 제목(h1·h2)과 .font-round(큰 숫자·섹션 머리)만 둥근 글꼴.
+   카드 제목(h3) 등 본문은 Pretendard 유지. 사용자 화면에서만. */
+.umbba-web :is(h1, h2),
+.font-round {
+  font-family: var(--font-round);
+  letter-spacing: -0.01em;
 }
 
 /* iOS Safe Area */
@@ -57,9 +127,9 @@ body {
 .skeleton {
   background: linear-gradient(
     90deg,
-    rgb(241 245 249) 0%,
-    rgb(226 232 240) 50%,
-    rgb(241 245 249) 100%
+    rgb(246 236 232) 0%,
+    rgb(236 222 216) 50%,
+    rgb(246 236 232) 100%
   );
   background-size: 200% 100%;
   animation: skeleton-pulse 1.4s ease-in-out infinite;
