@@ -11,6 +11,7 @@ import { SplashScreen } from "./_components/SplashScreen";
 import { ServiceWorkerRegister } from "./_components/ServiceWorkerRegister";
 import { InstallBanner } from "./_components/InstallBanner";
 import { InAppBrowserBanner } from "./_components/InAppBrowserBanner";
+import { FirstTouch } from "@/modules/analytics/ui/FirstTouch";
 import { InstallNavChip } from "@/modules/user/ui/InstallActions";
 import { MigrationOnLogin } from "@/modules/personalization/ui/MigrationOnLogin";
 import { TutorialGate } from "@/modules/onboarding/ui/TutorialGate";
@@ -33,6 +34,8 @@ export default async function WebLayout({
           되는 모바일 브라우저 버그 회피. */}
       <SplashScreen />
       <ServiceWorkerRegister />
+      {/* 진입 page_view 세션당 1회 + 첫 방문 출처(C545) — 렌더 0 */}
+      <FirstTouch />
       <InstallBanner />
       {user && <MigrationOnLogin userId={user.id} />}
       <TutorialGate />

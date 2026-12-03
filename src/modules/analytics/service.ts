@@ -3,9 +3,13 @@
 // /api/track 으로 fetch 전송 (서버에서 service_role로 events 테이블에 삽입)
 // ============================================
 
+import { GUIDE_CATALOG } from "@/modules/guide/content/catalog";
+import { computeFirstTouch, makeFirstTouchSession, type MiniStore } from "./first-touch";
+
 const ANON_ID_KEY = "umbba-radar:anon-id";
 const SURFACE_KEY = "umbba-radar:surface";
 const INTERNAL_KEY = "umbba_internal";
+const PAGE_VIEW_KEY = "umbba-radar:pv";
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
@@ -93,6 +97,55 @@ function getTrafficFlags(): { internal?: true; bot?: string } {
 // (InstallBanner 등 (web) 레이아웃 컴포넌트가 이 모듈을 import → 모든 웹 페이지에서 실행)
 if (isBrowser()) getTrafficFlags();
 
+/**
+ * 첫 방문 출처(C545, 0011) — 세션 첫 track 에만 ft_ref(referrer 호스트만)·ft_land(첫 경로)·ft_utm 을 붙인다.
+ * 모듈 로드 = 세션의 첫 페이지 시점에 스냅샷 → 첫 이벤트가 클라이언트 이동 뒤에 나도 랜딩은 첫 페이지.
+ * 전체 URL·검색어는 저장하지 않는다(호스트만). 판정 함수는 first-touch.ts(시험 대상).
+ * ft_land·ft_utm 은 고정 값만(X308-fix) — 랜딩은 고정 경로·가이드 카탈로그 slug, utm 은 허용 목록 밖이면 "other".
+ */
+const GUIDE_SLUGS: ReadonlySet<string> = new Set(GUIDE_CATALOG.map((g) => g.slug));
+function sessionStore(): MiniStore | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+const currentFirstTouch = () =>
+  computeFirstTouch(document.referrer || "", window.location.href, window.location.hostname, GUIDE_SLUGS);
+const firstTouch = isBrowser() ? makeFirstTouchSession(sessionStore()) : null;
+if (isBrowser() && firstTouch) {
+  try {
+    firstTouch.snapshot(currentFirstTouch());
+  } catch {
+    // 무시
+  }
+}
+function takeFirstTouch(): Record<string, unknown> {
+  if (!firstTouch) return {};
+  try {
+    return firstTouch.take(currentFirstTouch) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * 진입 page_view — 세션(탭)당 1회. (web) 레이아웃의 <FirstTouch/> 가 첫 마운트에 부른다.
+ * 대개 세션 첫 이벤트라 ft_* 가 여기에 붙는다. 화면 변화 0.
+ */
+export function trackPageViewOnce(): void {
+  if (!isBrowser()) return;
+  try {
+    if (window.sessionStorage.getItem(PAGE_VIEW_KEY)) return;
+    window.sessionStorage.setItem(PAGE_VIEW_KEY, "1");
+  } catch {
+    // storage 막힘 — 중복 방지 수단이 없으므로 보내지 않는다(행 폭증 방지)
+    return;
+  }
+  track("page_view");
+}
+
 export interface TrackProperties {
   post_id?: string;
   [key: string]: unknown;
@@ -115,13 +168,23 @@ export function track(event_name: string, properties: TrackProperties = {}): voi
   const { post_id: _omit, ...restProps } = properties;
   void _omit;
 
+  // surface는 모든 이벤트에 자동 첨부 (호출부가 명시하면 그 값이 우선)
+  // internal·bot 표식은 해당될 때만 붙는다(C360) — 일반 사용자 payload는 그대로
+  // ft_*(첫 방문 출처, C545)는 세션 첫 호출에만 붙는다 — 이후 이벤트는 payload 그대로
+  const base = { surface: getSurface(), ...restProps };
+  const ft = takeFirstTouch();
+  let props: Record<string, unknown> = { ...base, ...ft, ...getTrafficFlags() };
+  // /api/track 2KB 제한(route.ts) — ft 때문에 넘으면 이 이벤트엔 빼고 다음 이벤트로 넘긴다(행 유실 방지)
+  if (Object.keys(ft).length && JSON.stringify(props).length > 2048) {
+    props = { ...base, ...getTrafficFlags() };
+    firstTouch?.requeue(ft);
+  }
+
   const payload = JSON.stringify({
     event_name,
     anon_id: getAnonId(),
     post_id,
-    // surface는 모든 이벤트에 자동 첨부 (호출부가 명시하면 그 값이 우선)
-    // internal·bot 표식은 해당될 때만 붙는다(C360) — 일반 사용자 payload는 그대로
-    properties: { surface: getSurface(), ...restProps, ...getTrafficFlags() },
+    properties: props,
   });
 
   // sendBeacon이 가능하면 페이지 이동 직전에도 안전하게 전송
