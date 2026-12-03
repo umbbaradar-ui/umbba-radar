@@ -25,6 +25,7 @@ import {
   isPWAInstalled,
   markPWAInstalled,
 } from "@/shared/utils/pwa";
+import { Icon3D } from "@/shared/ui/Icon3D";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -133,8 +134,8 @@ function IOSGuideModal({ onClose }: { onClose: () => void }) {
   return (
     <ModalShell onClose={onClose}>
       <div className="flex items-start gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-amber-100 text-2xl">
-          📲
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-cream">
+          <Icon3D name="phone" size={30} />
         </div>
         <div className="flex-1">
           <h3 className="text-base font-extrabold tracking-tight text-slate-900">
@@ -154,15 +155,15 @@ function IOSGuideModal({ onClose }: { onClose: () => void }) {
             </span>
             를 선택하면 끝!
           </p>
-          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
-            💡 일반 앱처럼 홈 화면 아이콘에서 바로 들어올 수 있어요.
+          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
+            일반 앱처럼 홈 화면 아이콘에서 바로 들어올 수 있어요.
           </p>
         </div>
       </div>
       <button
         type="button"
         onClick={onClose}
-        className="mt-4 w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800"
+        className="mt-4 w-full rounded-xl bg-cocoa px-4 py-3 text-sm font-bold text-white hover:bg-slate-800"
       >
         확인
       </button>
@@ -177,8 +178,8 @@ function ManualGuideModal({ onClose }: { onClose: () => void }) {
   return (
     <ModalShell onClose={onClose}>
       <div className="flex items-start gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-amber-100 text-2xl">
-          📲
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-cream">
+          <Icon3D name="phone" size={30} />
         </div>
         <div className="flex-1">
           <h3 className="text-base font-extrabold tracking-tight text-slate-900">
@@ -201,8 +202,8 @@ function ManualGuideModal({ onClose }: { onClose: () => void }) {
             </span>{" "}
             항목 선택.
           </p>
-          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
-            💡 Chrome·Samsung Internet·Edge 등에서 같은 메뉴를 찾을 수 있어요.
+          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
+            Chrome·Samsung Internet·Edge 등에서 같은 메뉴를 찾을 수 있어요.
             일부 브라우저(Firefox 모바일)는 지원 안 함.
           </p>
         </div>
@@ -210,7 +211,7 @@ function ManualGuideModal({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         onClick={onClose}
-        className="mt-4 w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800"
+        className="mt-4 w-full rounded-xl bg-cocoa px-4 py-3 text-sm font-bold text-white hover:bg-slate-800"
       >
         확인
       </button>
@@ -289,20 +290,43 @@ export function InstallSheetEntry({ onClick }: SheetEntryProps) {
       <button
         type="button"
         onClick={onPress}
-        className="flex w-full items-center gap-3 rounded-xl bg-gradient-to-r from-rose-50 to-amber-50 px-3 py-3 text-left text-sm font-semibold text-rose-900 transition hover:from-rose-100 hover:to-amber-100"
+        className="flex w-full items-center gap-3 rounded-xl bg-gradient-to-r from-rose-50 to-cream px-3 py-3 text-left text-sm font-semibold text-rose-900 transition hover:from-rose-100 hover:to-cream"
       >
-        <span aria-hidden="true" className="text-base">
-          📲
-        </span>
+        <Icon3D name="phone" size={20} />
         <span className="flex-1">
           {android ? "Google Play에서 앱 설치" : "홈 화면에 추가하기"}
-          <span className="ml-1.5 rounded-full bg-rose-200 px-1.5 py-0.5 text-[9px] font-bold text-rose-800">
+          <span className="ml-1.5 rounded-full bg-rose-200 px-1.5 py-0.5 text-xs font-bold text-rose-800">
             {android ? "정식앱" : "앱처럼"}
           </span>
         </span>
         <span aria-hidden="true" className="text-xs text-rose-600">
           →
         </span>
+      </button>
+      {modal}
+    </>
+  );
+}
+
+// ============================================
+// '전체' 화면 바로가기 칸 — 더보기 시트 항목과 같은 동작(설치 상태면 숨김)
+// ============================================
+export function InstallQuickTile({
+  children,
+  className,
+}: {
+  /** 칸 안 내용(아이콘 + 라벨) — 화면 쪽에서 모양을 정한다 */
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const { state, handleClick, modal } = useInstallHandler();
+
+  if (state === "installed" || state === "loading") return null;
+
+  return (
+    <>
+      <button type="button" onClick={handleClick} className={className}>
+        {children}
       </button>
       {modal}
     </>
@@ -328,9 +352,9 @@ export function InstallNavChip({ variant = "desktop" }: NavChipProps) {
           type="button"
           onClick={handleClick}
           aria-label="홈 화면에 추가"
-          className="flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700 transition active:scale-95"
+          className="flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 transition active:scale-95"
         >
-          <span aria-hidden="true">📲</span>
+          <Icon3D name="phone" size={14} />
           <span>앱 설치</span>
         </button>
         {modal}
@@ -343,9 +367,9 @@ export function InstallNavChip({ variant = "desktop" }: NavChipProps) {
       <button
         type="button"
         onClick={handleClick}
-        className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-100 to-amber-100 px-3 py-1.5 text-sm font-bold text-rose-700 transition hover:from-rose-200 hover:to-amber-200"
+        className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-100 to-cream px-3 py-1.5 text-sm font-bold text-rose-700 transition hover:from-rose-200 hover:to-cream"
       >
-        <span aria-hidden="true">📲</span>
+        <Icon3D name="phone" size={18} />
         <span>앱 설치하기</span>
       </button>
       {modal}

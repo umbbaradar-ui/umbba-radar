@@ -39,50 +39,53 @@ export default async function WebLayout({
 
       {/* 본문 wrapper — sticky footer 패턴 (이전엔 body가 flex였으나
           fixed 자식 호환성 위해 wrapper로 분리) */}
-      <div className="flex min-h-dvh flex-col">
+      {/* 사용자 화면 팔레트 표식 — globals.css가 이 표식이 있는 페이지(포털 모달 포함)에서만
+          slate·rose를 브랜드 톤으로 바꾼다. 관리자 화면엔 없음. */}
+      <span className="umbba-web-mark hidden" aria-hidden="true" />
+      <div className="umbba-web flex min-h-dvh flex-col">
 
       {/* 인앱 웹뷰(인스타·네이버·카톡) 탈출 배너 — 해당 UA에서만, 닫으면 세션 동안 숨김 */}
       <InAppBrowserBanner />
 
       {/* 데스크탑 상단 네비 (md+에서만 보임) */}
-      <nav className="sticky top-0 z-20 hidden border-b border-amber-100 bg-white/85 backdrop-blur md:block">
+      <nav className="sticky top-0 z-20 hidden border-b border-line bg-white/85 backdrop-blur md:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
           <Link
             href="/"
-            className="flex items-center gap-2 text-base font-extrabold tracking-tight text-slate-900"
+            className="font-round flex items-center gap-2 text-lg tracking-tight text-cocoa"
           >
-            <Logo size={22} className="text-rose-500" />
+            <Logo size={30} priority className="border-2 border-white shadow-[0_2px_6px_rgba(200,90,110,0.25)]" />
             <span>엄빠레이더</span>
           </Link>
           <div className="flex items-center gap-1 text-sm">
             <Link
               href="/"
-              className="rounded-full px-3 py-1.5 font-medium text-slate-600 transition hover:bg-amber-100/60 hover:text-slate-900"
+              className="rounded-full px-3 py-1.5 font-medium text-slate-600 transition hover:bg-blush/60 hover:text-slate-900"
             >
               홈
             </Link>
             <Link
               href="/explore"
-              className="rounded-full px-3 py-1.5 font-medium text-slate-600 transition hover:bg-amber-100/60 hover:text-slate-900"
+              className="rounded-full px-3 py-1.5 font-medium text-slate-600 transition hover:bg-blush/60 hover:text-slate-900"
             >
               탐색
             </Link>
             <Link
               href="/my"
               data-tutorial="tab-my"
-              className="rounded-full px-3 py-1.5 font-medium text-slate-600 transition hover:bg-amber-100/60 hover:text-slate-900"
+              className="rounded-full px-3 py-1.5 font-medium text-slate-600 transition hover:bg-blush/60 hover:text-slate-900"
             >
               내 레이더
             </Link>
             <Link
               href="/archive"
-              className="rounded-full px-3 py-1.5 font-medium text-slate-600 transition hover:bg-amber-100/60 hover:text-slate-900"
+              className="rounded-full px-3 py-1.5 font-medium text-slate-600 transition hover:bg-blush/60 hover:text-slate-900"
             >
               지난 이벤트
             </Link>
             <Link
               href="/submit"
-              className="rounded-full bg-rose-50 px-3 py-1.5 font-medium text-rose-700 transition hover:bg-rose-100"
+              className="rounded-full bg-blush px-3 py-1.5 font-medium text-rose-700 transition hover:bg-rose-100"
             >
               제보하기
             </Link>
@@ -103,13 +106,13 @@ export default async function WebLayout({
       </nav>
 
       {/* 모바일 상단 미니 헤더 (md 미만에서만) */}
-      <div className="pt-safe sticky top-0 z-20 border-b border-amber-100 bg-white/85 backdrop-blur md:hidden">
+      <div className="pt-safe sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur md:hidden">
         <div className="flex items-center justify-between gap-2 px-4 py-3">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-1.5 text-sm font-extrabold tracking-tight text-slate-900"
+            className="font-round flex shrink-0 items-center gap-2 text-lg tracking-tight text-cocoa"
           >
-            <Logo size={22} className="text-rose-500" />
+            <Logo size={30} priority className="border-2 border-white shadow-[0_2px_6px_rgba(200,90,110,0.25)]" />
             <span>엄빠레이더</span>
           </Link>
           <div className="flex items-center gap-1">
@@ -160,7 +163,7 @@ export default async function WebLayout({
       {/* /본문 wrapper — BottomTabNav는 wrapper 밖, body 직속 자식으로 마운트 */}
 
       {/* 모바일 하단 탭 네비 (fixed, viewport 기준 고정) */}
-      <BottomTabNav user={user} />
+      <BottomTabNav />
     </>
   );
 }

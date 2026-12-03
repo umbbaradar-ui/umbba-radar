@@ -14,7 +14,9 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { unsubscribePushAction } from "../actions";
+import { Icon3D, type Icon3DName } from "@/shared/ui/Icon3D";
 import {
+  detectPushStatusQuick,
   detectPushStatus as detectStatus,
   enablePushOnThisDevice,
   loadPushPref as loadPref,
@@ -25,11 +27,11 @@ import {
 const PROMO_DISMISS_KEY = "umbba-radar:push-promo-dismissed";
 
 const CATEGORIES = [
-  { id: "deadline", emoji: "⏰", label: "마감 임박", desc: "관심 카드 마감 1일 전 알려드려요" },
-  { id: "new", emoji: "🎁", label: "새 협찬·체험단", desc: "새 혜택이 올라오면 알려드려요" },
-  { id: "my_child", emoji: "💛", label: "내 아이 맞춤", desc: "우리 아이 시기 맞춤 혜택" },
-  { id: "tips", emoji: "💡", label: "후기·꿀팁", desc: "엄빠 꿀정보를 알려드려요" },
-] as const;
+  { id: "deadline", icon: "clock", label: "마감 임박", desc: "관심 카드 마감 1일 전 알려드려요" },
+  { id: "new", icon: "gift", label: "새 협찬·체험단", desc: "새 혜택이 올라오면 알려드려요" },
+  { id: "my_child", icon: "heart", label: "내 아이 맞춤", desc: "우리 아이 시기 맞춤 혜택" },
+  { id: "tips", icon: "sparkles", label: "후기·꿀팁", desc: "엄빠 꿀정보를 알려드려요" },
+] as const satisfies readonly { id: string; icon: Icon3DName; label: string; desc: string }[];
 
 const ALL_IDS = CATEGORIES.map((c) => c.id);
 
@@ -51,10 +53,51 @@ export function PushSettingsEntry({ onOpen }: { onOpen?: () => void }) {
         onClick={handle}
         className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-slate-700 hover:bg-slate-50"
       >
-        <span aria-hidden="true" className="text-base">
-          🔔
-        </span>
+        <Icon3D name="bell" size={20} />
         <span>푸시 알림 설정</span>
+      </button>
+      {open && <PushSettingsModal onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+// ============================================
+// '전체' 화면 설정 줄 — 같은 모달을 열고, 오른쪽에 현재 상태를 짧게 보여준다
+// (2026-12-03 디자인 개편: 더보기 시트 → 전체 화면)
+// ============================================
+export function PushSettingsRow() {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<Status>("loading");
+
+  useEffect(() => {
+    detectPushStatusQuick().then(setStatus);
+  }, [open]);
+
+  const label =
+    status === "on"
+      ? "켜짐"
+      : status === "loading"
+        ? ""
+        : status === "unsupported"
+          ? "이 브라우저 미지원"
+          : status === "ios-not-installed"
+            ? "홈 화면 추가 후 가능"
+            : status === "permission-denied"
+              ? "차단됨"
+              : "꺼짐";
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex w-full items-center gap-2.5 px-4 py-3.5 text-left text-sm font-semibold text-cocoa transition active:bg-paper"
+      >
+        <Icon3D name="bell" size={22} />
+        <span className="flex-1">푸시 알림 설정</span>
+        <span className="text-xs font-medium text-muted">
+          {label} <span aria-hidden="true">›</span>
+        </span>
       </button>
       {open && <PushSettingsModal onClose={() => setOpen(false)} />}
     </>
@@ -103,10 +146,8 @@ export function PushPromptCard({ desc }: { desc?: string }) {
 
   return (
     <>
-      <div className="mb-4 flex items-center gap-3 rounded-2xl border border-rose-100 bg-gradient-to-r from-rose-50 to-amber-50 px-4 py-3">
-        <span className="shrink-0 text-2xl" aria-hidden="true">
-          🔔
-        </span>
+      <div className="mb-4 flex items-center gap-3 rounded-2xl border border-rose-100 bg-gradient-to-r from-rose-50 to-cream px-4 py-3">
+        <Icon3D name="bell" size={30} />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-slate-900">푸시 알림 받기</p>
           <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
@@ -116,7 +157,7 @@ export function PushPromptCard({ desc }: { desc?: string }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="shrink-0 rounded-full bg-rose-500 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-rose-600"
+          className="shrink-0 rounded-full bg-accent px-3.5 py-2 text-xs font-bold text-white transition hover:bg-accent-deep"
         >
           켜기
         </button>
@@ -237,7 +278,7 @@ function PushSettingsModal({ onClose }: { onClose: () => void }) {
       >
         <div className="mb-4 flex items-center justify-between">
           <h3 className="flex items-center gap-2 text-base font-extrabold tracking-tight text-slate-900">
-            <span aria-hidden="true">🔔</span> 푸시 알림 설정
+            <Icon3D name="bell" size={20} /> 푸시 알림 설정
           </h3>
           <button
             type="button"
@@ -278,14 +319,12 @@ function PushSettingsModal({ onClose }: { onClose: () => void }) {
               className="flex items-center justify-between gap-3 px-3.5 py-3"
             >
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="shrink-0 text-lg" aria-hidden="true">
-                  {c.emoji}
-                </span>
+                <Icon3D name={c.icon} size={24} />
                 <div className="min-w-0">
                   <p className="text-[13px] font-bold text-slate-800">
                     {c.label}
                   </p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
                     {c.desc}
                   </p>
                 </div>
@@ -304,11 +343,11 @@ function PushSettingsModal({ onClose }: { onClose: () => void }) {
             <p className="text-xs font-bold text-rose-800">
               브라우저에서 알림이 차단돼 있어요
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-rose-700">
+            <p className="mt-1 text-xs leading-relaxed text-rose-700">
               한 번 차단하면 앱에서 바로 못 켜요(브라우저 보안). 아래처럼 직접
               풀어주세요:
             </p>
-            <ol className="mt-1.5 list-decimal space-y-0.5 pl-4 text-[11px] leading-relaxed text-rose-700">
+            <ol className="mt-1.5 list-decimal space-y-0.5 pl-4 text-xs leading-relaxed text-rose-700">
               <li>
                 주소창 왼쪽 <strong>자물쇠</strong>(또는 <strong>ⓘ</strong>) 탭
               </li>
@@ -326,19 +365,19 @@ function PushSettingsModal({ onClose }: { onClose: () => void }) {
                 setStatus("loading");
                 detectStatus().then(setStatus);
               }}
-              className="mt-2.5 w-full rounded-lg bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-600"
+              className="mt-2.5 w-full rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white transition hover:bg-accent-deep"
             >
               다시 확인
             </button>
           </div>
         )}
 
-        <p className="mt-3 px-1 text-[11px] leading-relaxed text-slate-400">
+        <p className="mt-3 px-1 text-xs leading-relaxed text-slate-400">
           푸시 알림은 순차 도입 중이에요. 지금 설정해두면 시작될 때 바로 적용돼요.
         </p>
 
         {error && (
-          <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-[11px] text-rose-700">
+          <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
             {error}
           </p>
         )}
@@ -387,7 +426,7 @@ function Toggle({
       role="switch"
       aria-checked={on}
       className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${
-        on ? "bg-rose-500" : "bg-slate-300"
+        on ? "bg-accent" : "bg-slate-300"
       } ${disabled ? "opacity-40" : ""}`}
     >
       <span
