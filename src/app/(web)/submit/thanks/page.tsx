@@ -3,11 +3,12 @@
 // ============================================
 
 import Link from "next/link";
+import { BearPoseImage, Icon3D } from "@/shared/ui/Icon3D";
 
 export default function SubmitThanksPage() {
   return (
     <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-5 py-12 text-center">
-      <div className="text-5xl">🛰️</div>
+      <BearPoseImage pose="receipt" height={150} priority />
       <h1 className="mt-5 text-xl font-extrabold tracking-tight text-slate-900">
         제보 감사합니다
       </h1>
@@ -20,7 +21,7 @@ export default function SubmitThanksPage() {
       <div className="mt-6 flex gap-2">
         <Link
           href="/"
-          className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
+          className="rounded-xl bg-cocoa px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
         >
           홈으로
         </Link>

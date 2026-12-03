@@ -144,7 +144,7 @@ export default async function GuideListPage({ searchParams }: PageProps) {
                 <li key={g.slug}>
                   <Link
                     href={`/guide/${g.slug}`}
-                    className="block rounded-2xl bg-white px-4 py-3.5 shadow-[0_2px_12px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.10)]"
+                    className="block rounded-2xl bg-white px-4 py-3.5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.10)]"
                   >
                     <h3 className="text-[15px] font-bold leading-snug text-slate-900">{g.title}</h3>
                     <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-slate-600">
@@ -154,12 +154,12 @@ export default async function GuideListPage({ searchParams }: PageProps) {
                       {g.stages.map((s) => (
                         <span
                           key={s}
-                          className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700"
+                          className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700"
                         >
                           {STAGE_LABELS[s]}
                         </span>
                       ))}
-                      <span className="ml-auto text-[10px] text-slate-500">
+                      <span className="ml-auto text-xs text-slate-500">
                         확인 {formatGuideDate(g.checkedAt)}
                       </span>
                     </div>
@@ -173,7 +173,7 @@ export default async function GuideListPage({ searchParams }: PageProps) {
 
       <Link
         href="/explore"
-        className="mt-4 block rounded-2xl bg-slate-900 px-4 py-3.5 text-center text-sm font-bold text-white hover:bg-slate-800"
+        className="mt-4 block rounded-2xl bg-cocoa px-4 py-3.5 text-center text-sm font-bold text-white hover:bg-slate-800"
       >
         진행 중인 체험단·이벤트 보러 가기
       </Link>
@@ -192,7 +192,7 @@ function TabItem({
   label: string;
   tone?: "main" | "sub";
 }) {
-  const activeClass = tone === "main" ? "bg-slate-900 text-white" : "bg-rose-600 text-white";
+  const activeClass = tone === "main" ? "bg-cocoa text-white" : "bg-rose-600 text-white";
   return (
     <li className="shrink-0">
       <Link

@@ -121,7 +121,7 @@ export function EmailSignUpForm({ next }: SignUpProps) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
+        className="w-full rounded-xl bg-cocoa px-4 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
       >
         {loading ? "가입 중…" : "이메일로 가입"}
       </button>
@@ -198,7 +198,7 @@ export function EmailLoginForm({ next }: LoginProps) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
+        className="w-full rounded-xl bg-cocoa px-4 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
       >
         {loading ? "로그인 중…" : "로그인"}
       </button>
@@ -228,7 +228,7 @@ function PasswordField({
       <span className="text-xs font-medium text-slate-700">
         {label}
         {hint && (
-          <span className="text-[11px] font-normal text-slate-400"> ({hint})</span>
+          <span className="text-xs font-normal text-slate-400"> ({hint})</span>
         )}
       </span>
       <div className="relative">
@@ -245,7 +245,7 @@ function PasswordField({
           type="button"
           onClick={() => setShow((s) => !s)}
           aria-label={show ? "비밀번호 숨기기" : "비밀번호 표시"}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100"
         >
           {show ? "숨기기" : "표시"}
         </button>

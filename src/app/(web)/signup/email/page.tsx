@@ -23,7 +23,7 @@ export default async function EmailSignupPage({ searchParams }: PageProps) {
       <div className="rounded-2xl bg-white p-6 shadow-sm">
         <header className="mb-6 text-center">
           <div className="flex justify-center">
-            <Logo size={40} className="text-rose-500" />
+            <Logo size={40} className="text-accent" />
           </div>
           <h1 className="mt-3 text-xl font-extrabold tracking-tight text-slate-900">
             이메일로 가입
@@ -35,7 +35,7 @@ export default async function EmailSignupPage({ searchParams }: PageProps) {
 
         <EmailSignUpForm next={next} />
 
-        <div className="mt-5 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-400">
+        <div className="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-400">
           이미 가입했어요?
           <Link
             href={`/login/email${next ? `?next=${encodeURIComponent(next)}` : ""}`}
@@ -48,7 +48,7 @@ export default async function EmailSignupPage({ searchParams }: PageProps) {
         <div className="mt-2 text-center">
           <Link
             href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}
-            className="text-[11px] text-slate-400 underline"
+            className="text-xs text-slate-400 underline"
           >
             ← 다른 가입 방법 보기
           </Link>

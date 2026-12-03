@@ -4,6 +4,7 @@
 // ============================================
 
 import Link from "next/link";
+import { BearPoseImage, Icon3D } from "@/shared/ui/Icon3D";
 
 interface PageProps {
   searchParams: Promise<{ email?: string; next?: string }>;
@@ -14,7 +15,7 @@ export default async function VerifyEmailPage({ searchParams }: PageProps) {
 
   return (
     <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-5 py-12 text-center">
-      <div className="text-5xl">📧</div>
+      <Icon3D name="letter" size={64} priority />
       <h1 className="mt-5 text-xl font-extrabold tracking-tight text-slate-900">
         이메일을 확인해주세요
       </h1>
@@ -45,7 +46,7 @@ export default async function VerifyEmailPage({ searchParams }: PageProps) {
         </Link>
         <Link
           href={`/signup/email${next ? `?next=${encodeURIComponent(next)}` : ""}`}
-          className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
+          className="rounded-xl bg-cocoa px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
         >
           다른 이메일로
         </Link>

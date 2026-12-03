@@ -17,6 +17,7 @@
 
 import { useEffect, useState } from "react";
 import { subscribePushAction, unsubscribePushAction } from "../actions";
+import { Icon3D } from "@/shared/ui/Icon3D";
 
 interface Props {
   /** SSR로 미리 받아서 토글 깜빡임 방지 (선택) */
@@ -113,9 +114,9 @@ export function PushToggle({ vapidPublicKey }: Props) {
       <header className="mb-3 flex items-center justify-between gap-3">
         <div className="flex-1">
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-            🔔 푸시 알림
+            <Icon3D name="bell" size={18} /> 푸시 알림
           </h2>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
             관심 표시한 카드의 마감이 임박하면 폰으로 알려드려요.
           </p>
         </div>
@@ -132,32 +133,32 @@ export function PushToggle({ vapidPublicKey }: Props) {
 
       {/* 상태별 안내 */}
       {status === "loading" && (
-        <p className="text-[11px] text-slate-400">상태 확인 중…</p>
+        <p className="text-xs text-slate-400">상태 확인 중…</p>
       )}
       {status === "unsupported" && (
-        <p className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+        <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
           이 브라우저는 푸시 알림을 지원하지 않아요.
         </p>
       )}
       {status === "ios-not-installed" && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
           iOS는 <strong>홈 화면에 추가</strong>한 뒤 켤 수 있어요.
           (iOS 16.4 이상 + Safari → 공유 → 홈 화면에 추가)
         </p>
       )}
       {status === "permission-denied" && (
-        <p className="rounded-lg bg-rose-50 px-3 py-2 text-[11px] leading-relaxed text-rose-700">
+        <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-700">
           알림이 차단돼 있어요. 브라우저 설정 → 사이트 알림에서
           <strong> umbba-radar.com</strong>을 허용해주세요.
         </p>
       )}
       {status === "on" && !error && (
-        <p className="text-[11px] text-emerald-600">
+        <p className="text-xs text-emerald-600">
           ✓ 알림 받는 중 — 마감 1일 전 카드가 도착하면 알려드려요.
         </p>
       )}
       {error && (
-        <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-[11px] text-rose-700">
+        <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
           {error}
         </p>
       )}
@@ -256,7 +257,7 @@ function ToggleButton({
       role="switch"
       aria-checked={isOn}
       className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${
-        isOn ? "bg-rose-500" : "bg-slate-300"
+        isOn ? "bg-accent" : "bg-slate-300"
       } ${isWorking ? "opacity-60" : ""}`}
     >
       <span

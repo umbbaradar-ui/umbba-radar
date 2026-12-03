@@ -1,6 +1,6 @@
 // ============================================
 // 이용약관 — /terms
-// ⚠️ 초안. 본격 출시·법무 검토 전에 변호사·법률 자문 필수.
+// ⚠︎ 초안. 본격 출시·법무 검토 전에 변호사·법률 자문 필수.
 // ============================================
 
 import type { Metadata } from "next";
@@ -21,7 +21,7 @@ export default function TermsPage() {
           시행일: 2026년 5월 22일 · 최종 업데이트: 2026년 5월 25일
         </p>
         <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-700">
-          ⚠️ 본 약관은 <strong>초안(draft)</strong>입니다. 정식 출시 전 법률
+          ⚠︎ 본 약관은 <strong>초안(draft)</strong>입니다. 정식 출시 전 법률
           전문가의 검토를 거쳐 갱신될 예정입니다.
         </div>
       </header>

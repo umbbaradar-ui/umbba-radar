@@ -57,7 +57,7 @@ export default function PartnersPage() {
           </li>
           <li>
             제휴 링크가 있는 카드는 맨 위에{" "}
-            <span className="rounded-full bg-amber-800 px-[7px] py-0.5 text-[11px] font-extrabold text-white">
+            <span className="rounded-full bg-amber-800 px-[7px] py-0.5 text-xs font-extrabold text-white">
               {AD_BADGE_LABEL}
             </span>{" "}
             표시와 수수료 안내가 항상 보여요. <strong>이 표시가 없는 카드에는 제휴 링크가 없어요.</strong>
@@ -81,7 +81,7 @@ export default function PartnersPage() {
             >
               <p className="text-xs font-bold text-slate-900">{PARTNER_NAMES[p]}</p>
               <p className="mt-1.5 text-[13px] text-slate-800">
-                <span className="mr-1 rounded-full bg-amber-800 px-[7px] py-0.5 text-[11px] font-extrabold text-white">
+                <span className="mr-1 rounded-full bg-amber-800 px-[7px] py-0.5 text-xs font-extrabold text-white">
                   {AD_BADGE_LABEL}
                 </span>
                 <span data-testid="partner-disclosure">{CARD_DISCLOSURE[p]}</span>

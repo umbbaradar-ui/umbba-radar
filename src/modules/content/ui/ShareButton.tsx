@@ -2,7 +2,7 @@
 
 // ============================================
 // 카드 공유 버튼 — 역할별 카피 (바이럴 핵심 장치)
-// 엄마(로그인) → "남편한테 보내기 💌" / 아빠(로그인) → "아내한테 보내기 💌"
+// 엄마(로그인) → "남편한테 보내기" / 아빠(로그인) → "아내한테 보내기"
 // 기타·비로그인 → "공유하기 💌" (성별 가정 안 함, 따뜻한 중립)
 // Web Share API(모바일 네이티브 공유시트) 우선, 미지원(데스크탑 등)이면 링크 복사 fallback.
 //
@@ -12,6 +12,7 @@
 
 import { useState } from "react";
 import { track } from "@/modules/analytics/service";
+import { Icon3D } from "@/shared/ui/Icon3D";
 
 // 서버(service-server)의 ParentRole과 동일한 값. "use client"라 server-only 모듈에서 import 못 해 로컬 선언.
 type ShareRole = "mother" | "father" | "other";
@@ -26,9 +27,9 @@ interface Props {
 
 // 역할별 버튼 라벨 — "부부" 브랜드 훅은 로그인 엄마/아빠에게만, 미상은 중립
 function shareLabel(role?: ShareRole | null): string {
-  if (role === "mother") return "남편한테 보내기 💌";
-  if (role === "father") return "아내한테 보내기 💌";
-  return "공유하기 💌";
+  if (role === "mother") return "남편한테 보내기";
+  if (role === "father") return "아내한테 보내기";
+  return "공유하기";
 }
 
 export function ShareButton({ postId, title, brandName, role }: Props) {
@@ -85,6 +86,7 @@ export function ShareButton({ postId, title, brandName, role }: Props) {
         <>
           <ShareIcon />
           {shareLabel(role)}
+          <Icon3D name="letter" size={18} />
         </>
       )}
     </button>

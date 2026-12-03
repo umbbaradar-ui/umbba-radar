@@ -37,11 +37,11 @@ export function AdSlot({ id, context, reservedHeight }: Props) {
       >
         <span className="font-bold tracking-wider">광고 슬롯: {id}</span>
         {context && (
-          <code className="text-[10px] text-amber-600">
+          <code className="text-xs text-amber-600">
             {JSON.stringify(context)}
           </code>
         )}
-        <span className="text-[10px] text-amber-500">
+        <span className="text-xs text-amber-500">
           Phase 3에 활성화 · 지금은 비어 있음
         </span>
       </div>

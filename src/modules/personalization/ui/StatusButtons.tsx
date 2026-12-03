@@ -145,7 +145,7 @@ export function StatusButtons({ postId, loggedIn, initialStatus }: Props) {
       </button>
       </div>
       {hydrated && !loggedIn && (
-        <p className="text-center text-[11px] text-slate-400">
+        <p className="text-center text-xs text-slate-400">
           이 기기에만 저장돼요 · 로그인하면 모든 기기에 동기화 ♥
         </p>
       )}

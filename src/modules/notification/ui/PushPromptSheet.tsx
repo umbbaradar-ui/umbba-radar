@@ -26,6 +26,7 @@ import { track } from "@/modules/analytics/service";
 import { SignupSheet } from "@/modules/user/ui/SignupSheet";
 import { isPWAInstalled } from "@/shared/utils/pwa";
 import { detectPushStatusQuick, enablePushOnThisDevice } from "../push-client";
+import { BearPoseImage, Icon3D } from "@/shared/ui/Icon3D";
 
 const DISMISS_KEY = "umbba-radar:push-prompt-dismissed-at";
 const SESSION_SHOWN_KEY = "umbba-radar:push-prompt-shown";
@@ -215,7 +216,7 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="마감 알림 받기"
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-cocoa/40 backdrop-blur-sm sm:items-center"
       onClick={(e) => {
         if (e.target === e.currentTarget && phase !== "working") dismiss();
       }}
@@ -227,9 +228,7 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
         />
         {phase === "done" && result === "granted" ? (
           <>
-            <div aria-hidden className="text-4xl">
-              🔔
-            </div>
+            <Icon3D name="bell" size={56} className="mx-auto" />
             <h2 className="mt-2 text-lg font-extrabold tracking-tight text-slate-900">
               알림을 켰어요
             </h2>
@@ -239,16 +238,14 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
           </>
         ) : phase === "done" ? (
           <>
-            <div aria-hidden className="text-4xl">
-              🐻
-            </div>
+            <BearPoseImage pose="surprise" height={120} className="mx-auto" />
             <h2 className="mt-2 text-lg font-extrabold tracking-tight text-slate-900">
               알림이 꺼져 있어요
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
               {result === "denied"
                 ? "브라우저에서 알림을 막았어요. 주소창 자물쇠 → 알림 → 허용으로 바꾸면 켤 수 있어요."
-                : "언제든 더보기 → 푸시 알림 설정에서 켤 수 있어요."}
+                : "언제든 전체 → 푸시 알림 설정에서 켤 수 있어요."}
             </p>
             <button
               type="button"
@@ -278,7 +275,7 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
                 <>관심 카드가 내일 마감이면 딱 한 번 알려드려요.</>
               )}
             </p>
-            <p className="mt-1 text-[11px] text-slate-400">
+            <p className="mt-1 text-xs text-slate-400">
               밤 9시~아침 8시엔 보내지 않아요
             </p>
 
@@ -304,13 +301,13 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
                   type="button"
                   onClick={accept}
                   disabled={phase === "working"}
-                  className="w-full rounded-xl bg-rose-500 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-600 disabled:opacity-60"
+                  className="w-full rounded-xl bg-accent px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-accent-deep disabled:opacity-60"
                 >
                   {phase === "working"
                     ? "확인 중…"
                     : isIos
                       ? "홈 화면에 추가하는 법 보기"
-                      : "🔔 알림 받기"}
+                      : "알림 받기"}
                 </button>
               )}
               <button

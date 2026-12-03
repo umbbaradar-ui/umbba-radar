@@ -44,7 +44,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
     <main className="mx-auto max-w-xl px-5 py-6">
       <header className="mb-6 text-center">
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-          업체·브랜드 문의 🏢
+          업체·브랜드 문의
         </h1>
         <p className="mt-2 text-sm text-slate-600">
           엄빠레이더에 체험단·협찬을 알리고 싶으신가요?
@@ -67,7 +67,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
         {/* 요청 유형 */}
         <label className="block space-y-2">
           <span className="text-sm font-bold text-slate-900">
-            어떤 문의인가요? <span className="text-rose-500">*</span>
+            어떤 문의인가요? <span className="text-accent">*</span>
           </span>
           <select
             name="inquiry_type"
@@ -80,7 +80,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
               </option>
             ))}
           </select>
-          <span className="block text-[11px] text-slate-400">
+          <span className="block text-xs text-slate-400">
             인스타 모니터링 요청 = 우리 계정 이벤트를 자동으로 모아주세요
           </span>
         </label>
@@ -88,7 +88,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
         {/* 업체명 */}
         <label className="block space-y-2">
           <span className="text-sm font-bold text-slate-900">
-            업체·브랜드명 <span className="text-rose-500">*</span>
+            업체·브랜드명 <span className="text-accent">*</span>
           </span>
           <input
             type="text"
@@ -103,7 +103,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
         {/* 이메일 (필수) */}
         <label className="block space-y-2">
           <span className="text-sm font-bold text-slate-900">
-            회신 이메일 <span className="text-rose-500">*</span>
+            회신 이메일 <span className="text-accent">*</span>
           </span>
           <input
             type="email"
@@ -119,7 +119,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
           <label className="block space-y-2">
             <span className="text-sm font-bold text-slate-900">
               담당자명{" "}
-              <span className="text-[11px] font-normal text-slate-400">
+              <span className="text-xs font-normal text-slate-400">
                 (선택)
               </span>
             </span>
@@ -134,7 +134,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
           <label className="block space-y-2">
             <span className="text-sm font-bold text-slate-900">
               연락처{" "}
-              <span className="text-[11px] font-normal text-slate-400">
+              <span className="text-xs font-normal text-slate-400">
                 (선택)
               </span>
             </span>
@@ -152,7 +152,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
         <label className="block space-y-2">
           <span className="text-sm font-bold text-slate-900">
             인스타·홈페이지 링크{" "}
-            <span className="text-[11px] font-normal text-slate-400">
+            <span className="text-xs font-normal text-slate-400">
               (선택)
             </span>
           </span>
@@ -162,7 +162,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
             placeholder="https://instagram.com/your_brand"
             className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-rose-400"
           />
-          <span className="block text-[11px] text-slate-400">
+          <span className="block text-xs text-slate-400">
             인스타 모니터링 요청이면 모니터링할 계정 주소를 적어주세요
           </span>
         </label>
@@ -171,7 +171,7 @@ export default async function BusinessPage({ searchParams }: PageProps) {
         <label className="block space-y-2">
           <span className="text-sm font-bold text-slate-900">
             요청 내용{" "}
-            <span className="text-[11px] font-normal text-slate-400">
+            <span className="text-xs font-normal text-slate-400">
               (선택)
             </span>
           </span>
@@ -186,12 +186,12 @@ export default async function BusinessPage({ searchParams }: PageProps) {
 
         <button
           type="submit"
-          className="w-full rounded-xl bg-slate-900 px-4 py-4 text-sm font-bold text-white transition hover:bg-slate-800 active:scale-[0.99]"
+          className="w-full rounded-xl bg-cocoa px-4 py-4 text-sm font-bold text-white transition hover:bg-slate-800 active:scale-[0.99]"
         >
           문의 보내기
         </button>
 
-        <p className="text-center text-[11px] text-slate-400">
+        <p className="text-center text-xs text-slate-400">
           보내주신 정보는 회신 목적으로만 사용해요.
         </p>
       </form>

@@ -208,7 +208,7 @@ export function DiscoveryView({
             <button
               type="button"
               onClick={clearToday}
-              className="mt-3 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-600"
+              className="mt-3 rounded-full bg-accent px-4 py-2 text-xs font-bold text-white transition hover:bg-accent-deep"
             >
               전체 보기
             </button>
@@ -284,12 +284,12 @@ function TodayScanBanner({
       {(scan.closingToday > 0 || clickable) && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {scan.closingToday > 0 && (
-            <span className="inline-block rounded-full bg-rose-500 px-2.5 py-1 text-xs font-bold text-white">
+            <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-white">
               ⏰ 오늘 마감 {scan.closingToday}건
             </span>
           )}
           {clickable && (
-            <span className="text-[11px] font-bold text-rose-600">
+            <span className="text-xs font-bold text-rose-600">
               {cta} →
             </span>
           )}

@@ -5,15 +5,15 @@
 // 2026-07 홈 개편: 단일 그리드+필터 4행 → 2존 섹션형 홈.
 // 전체 그리드·검색·필터는 /explore 로 분리.
 //
-// 구조 (위→아래):
-//   [검색바(→/explore)] [0. 시기 허브(컴팩트, 7번과 같은 컴포넌트)] [AdSlot top_banner]
-//   존 A 📡 마이레이더 (rose 그라데이션, 로그인 상태별 분기)
-//     1. 오늘의 레이더 브리핑 — 히어로 + 스탯 칩(앵커 스크롤)
-//     2. 마감 레이더 — 관심→내 아이→전체 3단 폴백, 컴팩트 리스트 3장 + "더보기"로 3일 내 전체 펼침
-//     3. 요즘 키워드 모아보기 — 프리셋 키워드 실시간 매칭 레일
-//     4. 우리 아이 시기, 새로 뜬 혜택 — 캐러셀 (미등록자는 유도/티저)
-//   존 B 🐻 엄빠레이더 추천 (전 상태 동일)
-//     5. 추천 픽 — 앞 2장 육아(마감 명확·선발형·지정 상품만, 댓글/퀴즈/랜덤/소문내기 제외,
+// 구조 (위→아래) — 2026-12-03 디자인 개편(시안-1):
+//   1. 오늘의 레이더 브리핑 — 큰 분홍 카드(날짜 줄 + 큰 숫자 + 칩 + 곰 전신)
+//   [검색바(→/explore)] [0. 시기 허브(둥근 흰 카드 + 3D 아이콘)] [AdSlot top_banner]
+//   2. 마감 레이더('오늘 밤 마감') — 한 카드 안 목록. 관심→내 아이→전체 3단 폴백 + "더보기"
+//   5. 추천 픽('곰이 고른 추천') — 시안대로 마감 레이더 바로 아래로 올림
+//   이하 기존 순서 유지: 3. 키워드 → 4. 우리 아이 시기 → 6. 마감미정 → 6-2. 리빙 → 7. 허브 → 8. CTA
+//   (예전 존 머리 '마이레이더'·'엄빠레이더 추천' 줄은 시안에 없어 뺐다. 섹션은 그대로)
+//
+//   5. 추천 픽 상세 — 앞 2장 육아(마감 명확·선발형·지정 상품만, 댓글/퀴즈/랜덤/소문내기 제외,
 //                 기저귀·유모차·분유·젖병·장난감 품목 우선, 최신순)
 //                 + 뒤 2장 리빙(가구·가전·이불·매트리스·카페트만, 최신 아니어도 됨). pinned_until 은 버킷 안 최우선
 //     6. 마감미정 혜택 — deadline NULL 전용 선반 (0건이면 숨김)
@@ -44,6 +44,13 @@ import { CardSlot } from "@/modules/analytics/ui/CardSlot";
 import { AdSlot } from "@/modules/advertising/ui/AdSlot";
 import { VISITED_LIST_KEY } from "@/modules/content/ui/BackToListLink";
 import { calcDDay } from "@/shared/utils/dday";
+import { BearFace } from "@/shared/ui/Logo";
+import {
+  BearPoseImage,
+  Icon3D,
+  STAGE_ICON3D,
+  type Icon3DName,
+} from "@/shared/ui/Icon3D";
 import { track } from "@/modules/analytics/service";
 import {
   listUserPostStatuses,
@@ -161,16 +168,7 @@ function livingPickRank(p: Post): 0 | 1 | null {
   return null;
 }
 
-// ── 시기 허브 아이콘 ───────────────────────────
-
-const STAGE_ICONS: Record<StageCategory, string> = {
-  pregnancy: "🤰",
-  newborn: "👶",
-  infant: "🍼",
-  toddler: "🧸",
-  elementary: "🎒",
-  all_ages: "👨‍👩‍👧",
-};
+// ── 시기 허브 아이콘: STAGE_ICON3D(@/shared/ui/Icon3D) ──
 
 // 허브 6칸 = 시기 5 + 리빙 1 (2026-09-12 은재). 전연령 칸을 리빙으로 교체 —
 // 리빙은 전부 전연령 단독이고 육아엔 전연령 단독 카드가 없어서 두 집합이 같다(잃는 카드 0).
@@ -495,388 +493,384 @@ export function HomeView({
     statusHydrated ? statusMap[id] ?? null : null;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-4">
+    <main className="mx-auto max-w-6xl px-4 pb-4 pt-2">
       {previewMode && <PreviewNotice viewMode={previewMode} />}
+
+      {/* 1. 오늘의 레이더 브리핑 — 큰 분홍 카드 (2026-12-03 디자인 개편, 시안-1)
+          예전 '마이레이더 / 오늘 새로 N건 스캔했어요' 브리핑을 대체. 숫자·앵커는 그대로. */}
+      <HeroBriefing
+        scan={scan}
+        hasChildren={hasChildren}
+        loggedIn={loggedIn}
+        keywordTotal={keywordData.total}
+      />
 
       {/* 검색바 — 탭하면 탐색 페이지 검색으로 */}
       <Link
         href="/explore?focus=1"
         data-tutorial="search"
-        className="mb-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-400"
+        className="mb-3.5 flex items-center gap-2.5 rounded-full bg-white px-4 py-3 text-sm text-muted/80 shadow-soft"
       >
-        <span aria-hidden>🔍</span> 브랜드·키워드 검색
+        <Icon3D name="search" size={18} priority /> 브랜드·키워드 검색
       </Link>
 
       {/* 0. 시기 허브 (상단) — 검색바 바로 아래 같은 허브를 한 번 더 (2026-09-12 은재).
           맨 아래 7번과 동일 컴포넌트. 튜토리얼 앵커는 위쪽(먼저 보이는 곳)에만. */}
-      <div className="mb-4">
+      <div className="mb-2">
         <StageHub
           counts={stageCounts}
           livingCount={livingCount}
           myChildStages={myChildStages}
           hasChildren={hasChildren}
           tutorialAnchor="filter-pills"
+          priority
         />
       </div>
 
       <AdSlot id="top_banner" />
 
-      {/* ═══════ 존 A: 마이레이더 ═══════ */}
-      <section className="-mx-4 rounded-b-3xl bg-gradient-to-b from-rose-50/90 via-rose-50/40 to-transparent px-4 pb-2 pt-4">
-        <ZoneHeader
-          emoji="📡"
-          title="마이레이더"
-          subtitle="내 맞춤만 모았어요"
-        />
+      {/* 1-b. 막달 준비(임신 32주~예정일 전날) — 출산 준비물 체크리스트 한 줄 (C219) */}
+      {prepDue && !GUIDE_UI_ENTRY_HIDDEN && (
+        <Link
+          href="/guide/birth-prep-list"
+          data-track-zone="home_prep"
+          onClick={() =>
+            track("prep_inlink_click", { from: "home", zone: "home_prep" })
+          }
+          className="mb-4 flex items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs ring-1 ring-rose-200 hover:bg-rose-50"
+        >
+          <span className="font-bold text-slate-800">
+            출산이 가까워요 · 출산준비물 체크리스트(공식 수량)
+          </span>
+          <span className="shrink-0 font-bold text-rose-600">보기 →</span>
+        </Link>
+      )}
 
-        {/* 1. 오늘의 레이더 브리핑 */}
-        <HeroBriefing
-          scan={scan}
-          hasChildren={hasChildren}
-          loggedIn={loggedIn}
-          keywordTotal={keywordData.total}
-        />
-
-        {/* 1-b. 막달 준비(임신 32주~예정일 전날) — 출산 준비물 체크리스트 한 줄 (C219) */}
-        {prepDue && !GUIDE_UI_ENTRY_HIDDEN && (
-          <Link
-            href="/guide/birth-prep-list"
-            data-track-zone="home_prep"
-            onClick={() =>
-              track("prep_inlink_click", { from: "home", zone: "home_prep" })
+      {/* 2. 마감 레이더 — '오늘 밤 마감' (한 카드 안 목록) */}
+      {deadlineRadar.items.length > 0 && (
+        <section id="deadline-radar" className="mb-6 scroll-mt-16">
+          <SectionHeader
+            icon="clock"
+            title={
+              deadlineVisible.every(
+                (p) => !p.deadline_unknown && calcDDay(p.deadline)?.days === 0
+              )
+                ? "오늘 밤 마감"
+                : "마감 레이더 — 놓치기 전에"
             }
-            className="mb-4 flex items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs ring-1 ring-rose-200 hover:bg-rose-50"
-          >
-            <span className="font-bold text-slate-800">
-              출산이 가까워요 · 출산준비물 체크리스트(공식 수량)
-            </span>
-            <span className="shrink-0 font-bold text-rose-600">보기 →</span>
-          </Link>
-        )}
-
-        {/* 2. 마감 레이더 */}
-        {deadlineRadar.items.length > 0 && (
-          <div id="deadline-radar" className="mb-6 scroll-mt-16">
-            <SectionHeader
-              title="마감 레이더 — 놓치기 전에"
-              right={
-                loggedIn && interestedCount > 0 ? (
-                  <Link
-                    href="/my"
-                    className="text-[11px] font-bold text-rose-600"
-                  >
-                    관심 {interestedCount}건 더 보기 →
-                  </Link>
-                ) : null
-              }
-            />
-            {deadlineRadar.source !== "interested" && (
-              <p className="mb-2 text-[11px] text-slate-400">
-                {deadlineRadar.source === "my_child"
-                  ? "우리 아이 시기 중 3일 안에 마감되는 카드예요"
-                  : "3일 안에 마감되는 카드예요 · 관심 ★을 눌러두면 여기서 챙겨드려요"}
-              </p>
-            )}
-            <div className="flex flex-col gap-2 md:grid md:grid-cols-3 md:gap-3">
-              {deadlineVisible.map((p, i) => (
-                <CardSlot
-                  key={p.id}
-                  postId={p.id}
-                  zone="deadline_radar"
-                  position={i}
-                  listLen={deadlineVisible.length}
-                  meta={{ source: deadlineRadar.source, expanded: deadlineExpanded }}
-                >
-                  <PostCardCompact post={p} />
-                </CardSlot>
-              ))}
-            </div>
-            {/* 더보기 — 브리핑 칩 "오늘 마감 N건"으로 내려온 사람이 나머지를 찾을 수 있게 */}
+            right={
+              <Link
+                href="/explore"
+                className="text-xs font-semibold text-muted"
+              >
+                마감 임박순 전체 ›
+              </Link>
+            }
+          />
+          {deadlineRadar.source !== "interested" && (
+            <p className="-mt-1 mb-2 px-0.5 text-xs text-muted">
+              {deadlineRadar.source === "my_child"
+                ? "우리 아이 시기 중 3일 안에 마감되는 카드예요"
+                : "3일 안에 마감되는 카드예요 · 관심 ★을 눌러두면 여기서 챙겨드려요"}
+            </p>
+          )}
+          <div className="overflow-hidden rounded-[22px] bg-white shadow-soft md:grid md:grid-cols-3">
+            {deadlineVisible.map((p, i) => (
+              <CardSlot
+                key={p.id}
+                postId={p.id}
+                zone="deadline_radar"
+                position={i}
+                listLen={deadlineVisible.length}
+                meta={{ source: deadlineRadar.source, expanded: deadlineExpanded }}
+              >
+                <PostCardCompact post={p} first={i === 0} />
+              </CardSlot>
+            ))}
+          </div>
+          {/* 더보기 — 브리핑 칩 "오늘 마감 N건"으로 내려온 사람이 나머지를 찾을 수 있게 */}
+          {(deadlineHidden > 0 || (loggedIn && interestedCount > 0)) && (
             <div className="mt-2 flex items-center gap-2">
               {deadlineHidden > 0 && (
                 <button
                   type="button"
                   onClick={() => setDeadlineExpanded((v) => !v)}
-                  className="flex-1 rounded-xl bg-white py-2 text-xs font-bold text-rose-600 ring-1 ring-rose-200 transition hover:bg-rose-50"
+                  className="flex-1 rounded-full bg-white py-2.5 text-xs font-bold text-accent-deep shadow-soft transition active:scale-[0.98]"
                 >
                   {deadlineExpanded
                     ? "접기 ↑"
                     : `오늘 마감 ${deadlineHidden}건 더보기 ↓`}
                 </button>
               )}
-              <Link
-                href="/explore"
-                className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200 transition hover:bg-white"
-              >
-                마감 임박순 전체 →
-              </Link>
-            </div>
-            {!loggedIn && (
-              <p className="mt-2 text-[11px] text-slate-500">
-                가입하면 찜한 카드를 계정에 보관하고, 마감 임박 소식을 알림에서
-                챙겨드려요
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* 3. 요즘 키워드 모아보기 */}
-        {keywordData.entries.length > 0 && (
-          <div id="keyword-news" className="mb-6 scroll-mt-16">
-            <SectionHeader
-              title="요즘 키워드 모아보기"
-              right={
-                <span className="text-[11px] font-semibold text-slate-400">
-                  최근 {KEYWORD_WINDOW_DAYS}일
-                </span>
-              }
-            />
-            <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {keywordData.entries.map((e) => (
-                <button
-                  key={e.kw}
-                  type="button"
-                  onClick={() => setSelectedKw(e.kw)}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                    activeKwEntry?.kw === e.kw
-                      ? "bg-rose-500 text-white"
-                      : "bg-white text-slate-600 ring-1 ring-slate-200"
-                  }`}
+              {loggedIn && interestedCount > 0 && (
+                <Link
+                  href="/my"
+                  className="shrink-0 rounded-full bg-white px-3.5 py-2.5 text-xs font-bold text-accent-deep shadow-soft"
                 >
-                  {e.kw} {e.matches.length}
-                </button>
-              ))}
+                  관심 {interestedCount}건 더 보기 →
+                </Link>
+              )}
             </div>
-            {activeKwEntry && (
-              <CardRail>
-                {activeKwEntry.matches.slice(0, 8).map((p, i, arr) => (
-                  <RailCard key={p.id}>
-                    <CardSlot
-                      postId={p.id}
-                      zone="keyword"
-                      position={i}
-                      listLen={arr.length}
-                      meta={{ keyword: activeKwEntry.kw }}
-                    >
-                      <PostCard post={p} status={cardStatus(p.id)} />
-                    </CardSlot>
-                  </RailCard>
-                ))}
-              </CardRail>
-            )}
-          </div>
-        )}
+          )}
+          {!loggedIn && (
+            <p className="mt-2 px-0.5 text-xs text-muted">
+              가입하면 찜한 카드를 계정에 보관하고, 마감 임박 소식을 알림에서
+              챙겨드려요
+            </p>
+          )}
+        </section>
+      )}
 
-        {/* 4. 우리 아이 시기 신규 */}
-        {hasChildren && myChildNew.length > 0 && (
-          <div className="mb-6">
-            <SectionHeader
-              title="우리 아이 시기, 새로 뜬 혜택"
-              right={
-                <span className="flex gap-1">
-                  {myChildStages
-                    .filter((s) => s !== "all_ages")
-                    .slice(0, 2)
-                    .map((s) => (
-                      <span
-                        key={s}
-                        className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700"
-                      >
-                        {STAGE_LABELS[s]}
-                      </span>
-                    ))}
-                </span>
-              }
-            />
+      {/* 5. 추천 픽 — '곰이 고른 추천' */}
+      {radarPick.items.length > 0 && (
+        <section className="mb-6">
+          <SectionHeader icon="star" title="곰이 고른 추천" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:gap-4">
+            {radarPick.items.map((p, i) => (
+              <div key={p.id} className="relative">
+                {radarPick.pinnedIds.has(p.id) && (
+                  <span className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1 rounded-full bg-white py-0.5 pl-0.5 pr-2 text-xs font-extrabold text-cocoa shadow">
+                    <BearFace size={18} /> PICK
+                  </span>
+                )}
+                <CardSlot
+                  postId={p.id}
+                  zone="editor_pick"
+                  position={i}
+                  listLen={radarPick.items.length}
+                  meta={{ pinned: radarPick.pinnedIds.has(p.id), topic: p.topic }}
+                >
+                  <PostCard post={p} status={cardStatus(p.id)} />
+                </CardSlot>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. 요즘 키워드 모아보기 */}
+      {keywordData.entries.length > 0 && (
+        <section id="keyword-news" className="mb-6 scroll-mt-16">
+          <SectionHeader
+            icon="bell"
+            title="요즘 키워드 모아보기"
+            right={
+              <span className="text-xs font-semibold text-muted">
+                최근 {KEYWORD_WINDOW_DAYS}일
+              </span>
+            }
+          />
+          <div className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0">
+            {keywordData.entries.map((e) => (
+              <button
+                key={e.kw}
+                type="button"
+                onClick={() => setSelectedKw(e.kw)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  activeKwEntry?.kw === e.kw
+                    ? "bg-accent text-white"
+                    : "bg-white text-slate-600 shadow-soft"
+                }`}
+              >
+                {e.kw} {e.matches.length}
+              </button>
+            ))}
+          </div>
+          {activeKwEntry && (
             <CardRail>
-              {myChildNew.map((p, i) => (
+              {activeKwEntry.matches.slice(0, 8).map((p, i, arr) => (
                 <RailCard key={p.id}>
                   <CardSlot
                     postId={p.id}
-                    zone="my_child_new"
+                    zone="keyword"
                     position={i}
-                    listLen={myChildNew.length}
+                    listLen={arr.length}
+                    meta={{ keyword: activeKwEntry.kw }}
                   >
                     <PostCard post={p} status={cardStatus(p.id)} />
                   </CardSlot>
                 </RailCard>
               ))}
             </CardRail>
-          </div>
-        )}
+          )}
+        </section>
+      )}
 
-        {/* 4-변형. 로그인만(자녀 X) → 자녀 등록 유도 배너 */}
-        {loggedIn && !hasChildren && (
-          <div className="mb-6">
-            <SectionHeader title="우리 아이 시기, 새로 뜬 혜택" />
+      {/* 4. 우리 아이 시기 신규 */}
+      {hasChildren && myChildNew.length > 0 && (
+        <section className="mb-6">
+          <SectionHeader
+            icon="baby"
+            title="우리 아이 시기, 새로 뜬 혜택"
+            right={
+              <span className="flex gap-1">
+                {myChildStages
+                  .filter((s) => s !== "all_ages")
+                  .slice(0, 2)
+                  .map((s) => (
+                    <span
+                      key={s}
+                      className="rounded-full bg-blush px-2 py-0.5 text-xs font-bold text-rose-700"
+                    >
+                      {STAGE_LABELS[s]}
+                    </span>
+                  ))}
+              </span>
+            }
+          />
+          <CardRail>
+            {myChildNew.map((p, i) => (
+              <RailCard key={p.id}>
+                <CardSlot
+                  postId={p.id}
+                  zone="my_child_new"
+                  position={i}
+                  listLen={myChildNew.length}
+                >
+                  <PostCard post={p} status={cardStatus(p.id)} />
+                </CardSlot>
+              </RailCard>
+            ))}
+          </CardRail>
+        </section>
+      )}
+
+      {/* 4-변형. 로그인만(자녀 X) → 자녀 등록 유도 배너 */}
+      {loggedIn && !hasChildren && (
+        <section className="mb-6">
+          <SectionHeader icon="baby" title="우리 아이 시기, 새로 뜬 혜택" />
+          <Link
+            href="/signup/profile"
+            className="block rounded-[22px] border border-dashed border-rose-200 bg-white/80 px-4 py-5 text-center"
+          >
+            <p className="text-sm font-bold text-slate-800">
+              생일만 넣으면, 매일 우리 아이 것만 골라드려요
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              임신 중이면 출산 예정일로도 돼요
+            </p>
+            <span className="mt-3 inline-block rounded-full bg-accent px-4 py-2 text-xs font-bold text-white">
+              아이 정보 등록하기
+            </span>
+          </Link>
+        </section>
+      )}
+
+      {/* 4-변형. 비로그인 → 실카드 2장 + 잠금 카드 */}
+      {!loggedIn && guestStageTeaser && (
+        <section className="mb-6">
+          <SectionHeader
+            icon={STAGE_ICON3D[guestStageTeaser.stage]}
+            title={`${STAGE_LABELS[guestStageTeaser.stage]} 시기, 새로 뜬 혜택`}
+          />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4">
+            {guestStageTeaser.cards.map((p, i, arr) => (
+              <CardSlot
+                key={p.id}
+                postId={p.id}
+                zone="guest_teaser"
+                position={i}
+                listLen={arr.length}
+                meta={{ stage: guestStageTeaser.stage }}
+              >
+                <PostCard post={p} status={cardStatus(p.id)} />
+              </CardSlot>
+            ))}
             <Link
-              href="/signup/profile"
-              className="block rounded-2xl border border-dashed border-rose-200 bg-white/70 px-4 py-5 text-center"
+              href="/signup"
+              className="flex flex-col items-center justify-center gap-2 rounded-[22px] border border-dashed border-rose-300 bg-blush/50 px-4 py-6 text-center"
             >
-              <p className="text-sm font-bold text-slate-800">
-                생일만 넣으면, 매일 우리 아이 것만 골라드려요
+              <Icon3D name="sparkles" size={32} />
+              <p className="text-xs font-bold leading-snug text-rose-700">
+                우리 아이 생일 등록하면
+                <br />이 줄이 매일 자동으로 채워져요
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                임신 중이면 출산 예정일로도 돼요
-              </p>
-              <span className="mt-3 inline-block rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white">
-                아이 정보 등록하기
+              <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-white">
+                30초 가입하기
               </span>
             </Link>
           </div>
-        )}
+        </section>
+      )}
 
-        {/* 4-변형. 비로그인 → 실카드 2장 + 잠금 카드 */}
-        {!loggedIn && guestStageTeaser && (
-          <div className="mb-6">
-            <SectionHeader
-              title={`${STAGE_LABELS[guestStageTeaser.stage]} 시기, 새로 뜬 혜택`}
-            />
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {guestStageTeaser.cards.map((p, i, arr) => (
-                <CardSlot
-                  key={p.id}
-                  postId={p.id}
-                  zone="guest_teaser"
-                  position={i}
-                  listLen={arr.length}
-                  meta={{ stage: guestStageTeaser.stage }}
-                >
-                  <PostCard post={p} status={cardStatus(p.id)} />
-                </CardSlot>
-              ))}
-              <Link
-                href="/signup"
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-rose-300 bg-rose-50/60 px-4 py-6 text-center"
-              >
-                <span aria-hidden className="text-2xl">
-                  🔓
-                </span>
-                <p className="text-xs font-bold leading-snug text-rose-700">
-                  우리 아이 생일 등록하면
-                  <br />이 줄이 매일 자동으로 채워져요
-                </p>
-                <span className="rounded-full bg-rose-500 px-3 py-1.5 text-[11px] font-bold text-white">
-                  30초 가입하기
-                </span>
-              </Link>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* ═══════ 존 B: 엄빠레이더 추천 ═══════ */}
-      <section className="pt-2">
-        <ZoneHeader
-          emoji="🐻"
-          title="엄빠레이더 추천"
-          subtitle="오늘 골라봤어요"
-        />
-
-        {/* 5. 추천 픽 */}
-        {radarPick.items.length > 0 && (
-          <Shelf tone="pick">
-            <SectionHeader title="⭐ 엄빠레이더 추천 픽" tone="pick" />
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {radarPick.items.map((p, i) => (
-                <div key={p.id} className="relative">
-                  {radarPick.pinnedIds.has(p.id) && (
-                    <span className="pointer-events-none absolute -top-2 left-2 z-10 rounded-full bg-slate-900 px-2.5 py-1 text-[10px] font-extrabold text-white shadow">
-                      🐻 PICK
-                    </span>
-                  )}
-                  <CardSlot
-                    postId={p.id}
-                    zone="editor_pick"
-                    position={i}
-                    listLen={radarPick.items.length}
-                    meta={{ pinned: radarPick.pinnedIds.has(p.id), topic: p.topic }}
-                  >
-                    <PostCard post={p} status={cardStatus(p.id)} />
-                  </CardSlot>
-                </div>
-              ))}
-            </div>
-          </Shelf>
-        )}
-
-        {/* 6. 마감미정 혜택 */}
-        {alwaysOpen.length > 0 && (
-          <Shelf tone="open">
-            <SectionHeader
-              title="🕰️ 마감미정 혜택"
-              tone="open"
-              right={
-                <span className="text-[11px] font-semibold text-slate-400">
-                  천천히 봐도 돼요
-                </span>
-              }
-            />
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {alwaysOpen.map((p, i) => (
-                <CardSlot
-                  key={p.id}
-                  postId={p.id}
-                  zone="deadline_unknown"
-                  position={i}
-                  listLen={alwaysOpen.length}
-                >
-                  <PostCard post={p} status={cardStatus(p.id)} />
-                </CardSlot>
-              ))}
-            </div>
-          </Shelf>
-        )}
-
-        {/* 6-2. 리빙 선반 */}
-        {livingShelf.length > 0 && (
-          <Shelf tone="living">
-            <SectionHeader
-              title="🏠 리빙 · 살림 혜택"
-              tone="living"
-              right={
-                <Link
-                  href="/explore?topic=living"
-                  className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200"
-                >
-                  전체 보기 {livingCount}건 →
-                </Link>
-              }
-            />
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {livingShelf.map((p, i) => (
-                <CardSlot
-                  key={p.id}
-                  postId={p.id}
-                  zone="living_shelf"
-                  position={i}
-                  listLen={livingShelf.length}
-                >
-                  <PostCard post={p} status={cardStatus(p.id)} />
-                </CardSlot>
-              ))}
-            </div>
-          </Shelf>
-        )}
-
-        {/* 7. 시기별로 둘러보기 (검색바 아래 것과 같은 허브) */}
-        <div className="mb-6">
-          <SectionHeader title="🧭 시기별로 둘러보기" />
-          <StageHub
-            counts={stageCounts}
-          livingCount={livingCount}
-            myChildStages={myChildStages}
-            hasChildren={hasChildren}
+      {/* 6. 마감미정 혜택 */}
+      {alwaysOpen.length > 0 && (
+        <Shelf tone="open">
+          <SectionHeader
+            icon="clock"
+            title="마감미정 혜택"
+            tone="open"
+            right={
+              <span className="text-xs font-semibold text-muted">
+                천천히 봐도 돼요
+              </span>
+            }
           />
-          {/* 시기별 가이드(상설 글) 진입 — 맨 아래 허브에만 둔다(상단은 카드 탐색 우선) */}
-          <GuideHubLink />
-        </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:gap-4">
+            {alwaysOpen.map((p, i) => (
+              <CardSlot
+                key={p.id}
+                postId={p.id}
+                zone="deadline_unknown"
+                position={i}
+                listLen={alwaysOpen.length}
+              >
+                <PostCard post={p} status={cardStatus(p.id)} />
+              </CardSlot>
+            ))}
+          </div>
+        </Shelf>
+      )}
+
+      {/* 6-2. 리빙 선반 */}
+      {livingShelf.length > 0 && (
+        <Shelf tone="living">
+          <SectionHeader
+            icon="house"
+            title="리빙 · 살림 혜택"
+            tone="living"
+            right={
+              <Link
+                href="/explore?topic=living"
+                className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200"
+              >
+                전체 보기 {livingCount}건 →
+              </Link>
+            }
+          />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:gap-4">
+            {livingShelf.map((p, i) => (
+              <CardSlot
+                key={p.id}
+                postId={p.id}
+                zone="living_shelf"
+                position={i}
+                listLen={livingShelf.length}
+              >
+                <PostCard post={p} status={cardStatus(p.id)} />
+              </CardSlot>
+            ))}
+          </div>
+        </Shelf>
+      )}
+
+      {/* 7. 시기별로 둘러보기 (검색바 아래 것과 같은 허브) */}
+      <section className="mb-6">
+        <SectionHeader icon="compass" title="시기별로 둘러보기" />
+        <StageHub
+          counts={stageCounts}
+          livingCount={livingCount}
+          myChildStages={myChildStages}
+          hasChildren={hasChildren}
+        />
+        {/* 시기별 가이드(상설 글) 진입 — 맨 아래 허브에만 둔다(상단은 카드 탐색 우선) */}
+        <GuideHubLink />
       </section>
 
       {/* 8. 전체 탐색 CTA */}
       <Link
         href="/explore"
-        className="mb-4 block rounded-2xl bg-slate-900 px-4 py-3.5 text-center text-sm font-bold text-white transition hover:bg-slate-800"
+        className="mb-4 block rounded-full bg-cocoa px-4 py-3.5 text-center text-sm font-bold text-white transition active:scale-[0.99]"
       >
         전체 {posts.length}건 카드 모두 보기 →
       </Link>
@@ -890,8 +884,8 @@ function PreviewNotice({ viewMode }: { viewMode: string }) {
   const chip = (href: string, label: string, active: boolean) => (
     <Link
       href={href}
-      className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-        active ? "bg-slate-900 text-white" : "bg-white text-slate-500"
+      className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+        active ? "bg-cocoa text-white" : "bg-white text-slate-500"
       }`}
     >
       {label}
@@ -899,8 +893,8 @@ function PreviewNotice({ viewMode }: { viewMode: string }) {
   );
   return (
     <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
-      <p className="text-[11px] font-bold text-amber-800">
-        🧪 미리보기 — 로그인 상태별 화면 확인용 테스트 페이지
+      <p className="text-xs font-bold text-amber-800">
+        미리보기 — 로그인 상태별 화면 확인용 테스트 페이지
       </p>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {chip("/test", "실제 내 상태", viewMode === "real")}
@@ -911,106 +905,89 @@ function PreviewNotice({ viewMode }: { viewMode: string }) {
   );
 }
 
-function ZoneHeader({
-  emoji,
-  title,
-  subtitle,
-}: {
-  emoji: string;
-  title: string;
-  subtitle: string;
-}) {
-  return (
-    <div className="mb-3 flex items-baseline gap-2">
-      <h2 className="text-base font-extrabold tracking-tight text-slate-900">
-        <span aria-hidden>{emoji}</span> {title}
-      </h2>
-      <p className="text-[11px] text-slate-400">{subtitle}</p>
-    </div>
-  );
-}
+type ShelfTone = "open" | "living";
 
-type ShelfTone = "pick" | "open" | "living";
-
-/** 존 B 선반 패널 — 선반끼리 경계가 안 보여 리빙이 묻힌다는 피드백(2026-09-11)으로
- *  선반마다 옅은 색 패널로 감싼다. 카드(흰색)와 페이지(크림)와 구분되는 톤만 쓴다. */
+/** 선반 패널 — 선반끼리 경계가 안 보여 리빙이 묻힌다는 피드백(2026-09-11)으로
+ *  선반마다 옅은 색 패널로 감싼다. 카드(흰색)와 페이지(바탕)와 구분되는 톤만 쓴다. */
 const SHELF_PANEL: Record<ShelfTone, string> = {
-  pick: "bg-amber-100/60 ring-amber-200/70",
   open: "bg-slate-100/80 ring-slate-200/70",
   living: "bg-emerald-50 ring-emerald-200/80",
 };
 const SHELF_TITLE: Record<ShelfTone, string> = {
-  pick: "text-amber-900",
-  open: "text-slate-700",
+  open: "text-cocoa",
   living: "text-emerald-900",
 };
 
 function Shelf({ tone, children }: { tone: ShelfTone; children: React.ReactNode }) {
   return (
-    <div className={`mb-5 rounded-3xl p-3 ring-1 ${SHELF_PANEL[tone]}`}>{children}</div>
+    <div className={`mb-5 rounded-[26px] p-3 ring-1 ${SHELF_PANEL[tone]}`}>{children}</div>
   );
 }
 
 function SectionHeader({
+  icon,
   title,
   right,
   tone,
 }: {
+  icon?: Icon3DName;
   title: string;
   right?: React.ReactNode;
   tone?: ShelfTone;
 }) {
   return (
-    <div className="mb-2 flex items-center justify-between gap-2">
-      <h3
-        className={`text-[15px] font-extrabold tracking-tight ${
-          tone ? SHELF_TITLE[tone] : "text-slate-800"
+    <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5 pt-1">
+      <h2
+        className={`flex items-center gap-1.5 text-[17px] tracking-tight ${
+          tone ? SHELF_TITLE[tone] : "text-cocoa"
         }`}
       >
+        {icon && <Icon3D name={icon} size={22} />}
         {title}
-      </h3>
+      </h2>
       {right}
     </div>
   );
 }
 
 /** 시기 허브 — 검색바 아래(0)와 맨 아래(7)에서 같이 씀.
- *  모바일(375px)은 한 줄 6칸 컴팩트(아이콘+라벨, 건수 생략 — 2026-09-12 은재 "칸 구조 줄이기"),
- *  md 이상은 기존처럼 건수까지. "💛 내 아이"는 모바일에선 하트만. */
+ *  모바일은 한 줄 6칸: 둥근 흰 카드 + 3D 아이콘 + 라벨 (시안-1). 내 아이 시기는 강조색 배경.
+ *  md 이상은 건수까지. */
 function StageHub({
   counts,
   livingCount,
   myChildStages,
   hasChildren,
   tutorialAnchor,
+  priority,
 }: {
   counts: Map<StageCategory, number>;
-  /** 6번째 칸 = 🏠 리빙 (topic=living 건수) — 전연령 칸을 대체 */
+  /** 6번째 칸 = 리빙 (topic=living 건수) — 전연령 칸을 대체 */
   livingCount: number;
   myChildStages: StageCategory[];
   hasChildren: boolean;
   /** 온보딩 튜토리얼 앵커(data-tutorial) — 한 곳에만 지정 */
   tutorialAnchor?: string;
+  /** 첫 화면 허브만 아이콘을 바로 받음 */
+  priority?: boolean;
 }) {
   // 시기 5칸 + 리빙 1칸을 같은 타일로 그린다
   const tiles = [
     ...HUB_STAGES.map((s) => ({
       key: s as string,
       href: `/explore?stage=${s}`,
-      icon: STAGE_ICONS[s],
+      icon: STAGE_ICON3D[s],
       label: STAGE_LABELS[s],
       n: counts.get(s) ?? 0,
       mine: hasChildren && myChildStages.includes(s),
-      living: false,
     })),
     {
       key: "living",
       href: "/explore?topic=living",
-      icon: "🏠",
+      icon: "house" as Icon3DName,
       label: "리빙",
       n: livingCount,
       mine: false,
-      living: true,
     },
   ];
   return (
@@ -1022,33 +999,18 @@ function StageHub({
         <Link
           key={t.key}
           href={t.href}
-          className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-2 transition md:min-h-16 md:rounded-2xl md:px-2 md:py-3 ${
-            t.n === 0
-              ? "border-slate-100 bg-slate-50 opacity-50"
-              : t.mine
-                ? "border-rose-300 bg-rose-50"
-                : t.living
-                  ? "border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50"
-                  : "border-slate-200 bg-white hover:bg-slate-50"
-          }`}
+          aria-label={t.mine ? `${t.label} (내 아이)` : t.label}
+          className={`relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-[18px] px-0.5 pb-2 pt-2.5 shadow-soft transition active:scale-95 md:min-h-16 md:px-2 md:py-3 ${
+            t.mine ? "bg-accent text-white" : "bg-white text-slate-600"
+          } ${t.n === 0 ? "opacity-50" : ""}`}
         >
-          {t.mine && (
-            <span className="absolute right-1 top-1 text-[8px] font-bold text-rose-500 md:right-1.5 md:top-1.5 md:text-[9px]">
-              <span className="md:hidden">💛</span>
-              <span className="hidden md:inline">💛 내 아이</span>
-            </span>
-          )}
-          <span aria-hidden className="text-base leading-none md:text-xl">
-            {t.icon}
-          </span>
-          <span
-            className={`text-[10px] font-bold leading-tight md:text-xs ${
-              t.living ? "text-emerald-800" : "text-slate-800"
-            }`}
-          >
+          <Icon3D name={t.icon} size={30} priority={priority} />
+          <span className="whitespace-nowrap text-xs font-bold leading-tight">
             {t.label}
           </span>
-          <span className="hidden text-[10px] text-slate-400 md:block">
+          <span
+            className={`hidden text-xs md:block ${t.mine ? "text-white/80" : "text-muted"}`}
+          >
             {t.n}건
           </span>
         </Link>
@@ -1057,7 +1019,21 @@ function StageHub({
   );
 }
 
-/** 1. 히어로 브리핑 — 곰 + 헤드라인 + 스탯 칩(앵커) */
+/** 오늘 날짜 줄 — KST 기준 "12월 3일 목요일" */
+function kstDateLine(): string {
+  try {
+    return new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul",
+      month: "long",
+      day: "numeric",
+      weekday: "long",
+    }).format(new Date());
+  } catch {
+    return "";
+  }
+}
+
+/** 1. 히어로 브리핑 — 날짜 줄 + 큰 숫자 + 스탯 칩(앵커) + 오른쪽 곰 전신 */
 function HeroBriefing({
   scan,
   hasChildren,
@@ -1069,12 +1045,31 @@ function HeroBriefing({
   loggedIn: boolean;
   keywordTotal: number;
 }) {
+  // 문구 의미는 예전 브리핑과 같다 (오늘 새로 N건 / 우리 아이 맞춤 N건 / 스캔 중)
   const headline =
-    scan.newToday > 0
-      ? hasChildren
-        ? `오늘 우리 아이 맞춤 ${scan.newToday}건 새로 떴어요 🎉`
-        : `오늘 새로 ${scan.newToday}건 스캔했어요`
-      : "엄빠 대신 매일 혜택 스캔 중 ♥";
+    scan.newToday > 0 ? (
+      hasChildren ? (
+        <>
+          오늘 우리 아이 맞춤
+          <br />
+          <em className="not-italic text-accent-deep">{scan.newToday}건</em> 새로
+          떴어요
+        </>
+      ) : (
+        <>
+          오늘 새로
+          <br />
+          <em className="not-italic text-accent-deep">{scan.newToday}건</em>{" "}
+          찾았어요
+        </>
+      )
+    ) : (
+      <>
+        엄빠 대신 매일
+        <br />
+        혜택 스캔 중 <span className="text-accent-deep">♥</span>
+      </>
+    );
   const subline = hasChildren
     ? `우리 아이 맞춤 혜택 ${scan.matchingTotal}건을 챙기고 있어요`
     : loggedIn
@@ -1084,82 +1079,92 @@ function HeroBriefing({
   return (
     <section
       data-tutorial="scan-banner"
-      className="mb-5 rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-pink-50 px-4 py-3"
+      className="relative mb-3.5 min-h-[150px] overflow-hidden rounded-[26px] bg-gradient-to-br from-blush via-[#FFE9E4] to-cream py-4 pl-[18px] pr-[120px]"
+      title={subline}
     >
-      <div className="flex items-center gap-3">
-        <span aria-hidden className="shrink-0 text-2xl leading-none">
-          🐻
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold leading-snug text-rose-700">
-            {headline}
-          </p>
-          <p className="mt-0.5 text-xs text-slate-500">{subline}</p>
-        </div>
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <p
+        className="text-xs font-bold text-[#B0586A]"
+        suppressHydrationWarning
+      >
+        {kstDateLine()}
+      </p>
+      <p className="font-round mt-1 text-[23px] leading-tight text-cocoa">
+        {headline}
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {scan.closingToday > 0 && (
           <a
             href="#deadline-radar"
-            className="rounded-full bg-rose-500 px-2.5 py-1 text-xs font-bold text-white"
+            className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-xs font-bold text-cocoa shadow-[0_2px_8px_rgba(200,90,110,0.12)]"
           >
-            ⏰ 오늘 마감 {scan.closingToday}건
+            <Icon3D name="clock" size={15} priority />
+            오늘 마감 {scan.closingToday}
           </a>
         )}
         {keywordTotal > 0 && (
           <a
             href="#keyword-news"
-            className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-rose-600 ring-1 ring-rose-200"
+            className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-xs font-bold text-cocoa shadow-[0_2px_8px_rgba(200,90,110,0.12)]"
           >
-            🔔 키워드 새소식 {keywordTotal}건
+            <Icon3D name="bell" size={15} priority />
+            새소식 {keywordTotal}
           </a>
         )}
       </div>
+      <BearPoseImage
+        pose="point"
+        height={160}
+        priority
+        className="absolute -bottom-3.5 right-1 drop-shadow-[0_8px_10px_rgba(180,90,90,0.18)]"
+      />
     </section>
   );
 }
 
-/** 2. 컴팩트 카드 — 마감 레이더 전용 (썸네일 + 제목 + D-day) */
-function PostCardCompact({ post }: { post: Post }) {
+/** 2. 컴팩트 줄 — 마감 레이더 전용 (썸네일 + 브랜드·제목 + D-day). 한 카드 안 목록의 한 줄 */
+function PostCardCompact({ post, first }: { post: Post; first?: boolean }) {
   const dday = calcDDay(post.deadline);
+  const isToday = dday?.days === 0 && !post.deadline_unknown;
   return (
     <Link
       href={`/post/${post.id}`}
-      className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-[0_2px_12px_rgba(15,23,42,0.06)] transition hover:shadow-[0_6px_20px_rgba(15,23,42,0.10)]"
+      className={`flex items-center gap-3 px-3 py-2.5 transition active:bg-paper ${
+        first ? "" : "border-t border-line md:border-t-0"
+      }`}
     >
-      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+      <div className="relative h-[50px] w-[50px] shrink-0 overflow-hidden rounded-[14px] bg-slate-100">
         {post.thumbnail_url ? (
           <Image
             src={post.thumbnail_url}
             alt=""
             fill
-            sizes="56px"
+            sizes="50px"
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-lg">
-            📡
+          <div className="flex h-full w-full items-center justify-center">
+            <BearFace size={30} />
           </div>
         )}
       </div>
       <div className="min-w-0 flex-1">
         {post.brand_name && (
-          <p className="truncate text-[10px] font-semibold text-rose-600">
+          <p className="truncate text-xs font-bold text-accent-deep">
             {post.brand_name}
           </p>
         )}
-        <p className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900">
+        <p className="line-clamp-2 text-sm font-bold leading-snug text-cocoa">
           {post.title}
         </p>
       </div>
       {dday && (
         <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+          className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-extrabold ${
             post.deadline_unknown
               ? "bg-amber-50 text-amber-700 ring-1 ring-amber-200"
               : dday.urgent
-                ? "bg-rose-500 text-white"
-                : "bg-slate-100 text-slate-600"
+                ? "bg-accent text-white"
+                : "bg-blush text-accent-deep"
           }`}
           title={
             post.deadline_unknown
@@ -1167,7 +1172,11 @@ function PostCardCompact({ post }: { post: Post }) {
               : undefined
           }
         >
-          {post.deadline_unknown ? `~${dday.label} 추정` : dday.label}
+          {post.deadline_unknown
+            ? `~${dday.label} 추정`
+            : isToday
+              ? "오늘"
+              : dday.label}
         </span>
       )}
     </Link>

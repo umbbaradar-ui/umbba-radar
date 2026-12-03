@@ -20,6 +20,7 @@ import {
   GoogleSignInButton,
 } from "@/modules/user/ui/SignInButton";
 import { track } from "@/modules/analytics/service";
+import { BearPoseImage, Icon3D } from "@/shared/ui/Icon3D";
 
 interface Props {
   /** 가입·로그인 후 돌아올 경로 (보던 화면 복귀) */
@@ -62,12 +63,10 @@ export function SignupSheet({
       role="dialog"
       aria-modal="true"
       aria-label="가입 안내"
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-cocoa/40 backdrop-blur-sm sm:items-center"
     >
       <div className="w-full max-w-md rounded-t-3xl bg-white p-6 pb-[calc(env(safe-area-inset-bottom)+24px)] text-center shadow-xl sm:rounded-3xl sm:pb-6">
-        <div aria-hidden className="text-4xl">
-          🐻
-        </div>
+        <BearPoseImage pose="point" height={120} className="mx-auto" />
         <h2 className="mt-2 text-lg font-extrabold tracking-tight text-slate-900">
           {headline}
         </h2>

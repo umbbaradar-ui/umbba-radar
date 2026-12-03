@@ -106,7 +106,7 @@ export function FilterBar({
           <button
             type="submit"
             aria-label="검색"
-            className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-rose-500"
+            className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-accent"
           >
             <SearchIcon />
           </button>
@@ -208,7 +208,7 @@ function PillRow({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+      <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-slate-400">
         {label}
       </span>
       <div
@@ -236,7 +236,7 @@ function Pill({
       onClick={onClick}
       className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
         active
-          ? "bg-slate-900 text-white"
+          ? "bg-cocoa text-white"
           : "bg-white text-slate-600 hover:bg-slate-100"
       }`}
     >

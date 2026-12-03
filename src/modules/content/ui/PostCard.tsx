@@ -10,6 +10,7 @@ import { ViewTransition } from "react";
 import type { Post } from "@/shared/types/post";
 import { STAGE_LABELS, TYPE_LABELS } from "@/shared/types/post";
 import { calcDDay } from "@/shared/utils/dday";
+import { BearFace } from "@/shared/ui/Logo";
 
 interface Props {
   post: Post;
@@ -31,7 +32,7 @@ export function PostCard({ post, status, priority = false }: Props) {
     <Link
       href={`/post/${post.id}`}
       data-tutorial="post-card"
-      className={`group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.10)] ${
+      className={`group flex flex-col overflow-hidden rounded-[22px] bg-white shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(120,60,50,0.12)] active:scale-[0.98] ${
         status === "applied"
           ? "opacity-65 hover:opacity-100"
           : ""
@@ -64,8 +65,8 @@ export function PostCard({ post, status, priority = false }: Props) {
               />
             </>
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-100 to-amber-100 text-3xl">
-              📡
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-100 to-cream">
+              <BearFace size={44} />
             </div>
           )}
 
@@ -77,7 +78,7 @@ export function PostCard({ post, status, priority = false }: Props) {
             <div className="absolute left-3 top-3 flex gap-1">
               {post.deadline_unknown ? (
                 <span
-                  className="rounded-full bg-slate-900/70 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-white shadow-sm backdrop-blur"
+                  className="rounded-full bg-cocoa/70 px-2.5 py-1 text-xs font-extrabold tracking-tight text-white shadow-sm backdrop-blur"
                   title="마감일 미정 — 원문에서 마감을 확인하세요"
                 >
                   마감미정
@@ -85,8 +86,8 @@ export function PostCard({ post, status, priority = false }: Props) {
               ) : (
                 dday && (
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-white shadow-sm ${
-                      dday.urgent ? "bg-rose-500" : "bg-slate-900/70 backdrop-blur"
+                    className={`rounded-full px-2.5 py-1 text-xs font-extrabold tracking-tight text-white shadow-sm ${
+                      dday.urgent ? "bg-accent" : "bg-cocoa/70 backdrop-blur"
                     }`}
                   >
                     {dday.label}
@@ -94,7 +95,7 @@ export function PostCard({ post, status, priority = false }: Props) {
                 )
               )}
               {isNew && (
-                <span className="rounded-full bg-emerald-500 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-white shadow-sm">
+                <span className="rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-extrabold tracking-tight text-white shadow-sm">
                   NEW
                 </span>
               )}
@@ -103,7 +104,7 @@ export function PostCard({ post, status, priority = false }: Props) {
 
           {/* 후기 배지 (우측 상단) */}
           {isReview && (
-            <span className="absolute right-3 top-3 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-amber-900 shadow-sm">
+            <span className="absolute right-3 top-3 rounded-full bg-amber-400 px-2.5 py-1 text-xs font-extrabold tracking-tight text-amber-900 shadow-sm">
               후기
             </span>
           )}
@@ -112,9 +113,9 @@ export function PostCard({ post, status, priority = false }: Props) {
               신청함 카드는 카드 전체가 반투명(opacity) 처리되어 "완료" 느낌. */}
           {status && (
             <span
-              className={`absolute bottom-2.5 right-2.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-tight shadow-sm ${
+              className={`absolute bottom-2.5 right-2.5 rounded-full px-2.5 py-1 text-xs font-extrabold tracking-tight shadow-sm ${
                 status === "applied"
-                  ? "bg-rose-500 text-white"
+                  ? "bg-accent text-white"
                   : "bg-amber-400 text-amber-900"
               }`}
             >
@@ -127,7 +128,7 @@ export function PostCard({ post, status, priority = false }: Props) {
       {/* 텍스트 영역 — 이미지와 분리 */}
       <div className="flex flex-1 flex-col gap-1.5 px-4 py-3.5">
         {post.brand_name && (
-          <p className="text-[11px] font-semibold tracking-tight text-rose-600">
+          <p className="text-xs font-semibold tracking-tight text-rose-600">
             {post.brand_name}
           </p>
         )}
@@ -140,7 +141,7 @@ export function PostCard({ post, status, priority = false }: Props) {
           {post.stage_categories.slice(0, 2).map((s) => (
             <span
               key={s}
-              className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700"
+              className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700"
             >
               {STAGE_LABELS[s] ?? s}
             </span>
@@ -148,7 +149,7 @@ export function PostCard({ post, status, priority = false }: Props) {
           {post.type_tags.slice(0, 2).map((t) => (
             <span
               key={t}
-              className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600"
+              className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600"
             >
               {TYPE_LABELS[t] ?? t}
             </span>

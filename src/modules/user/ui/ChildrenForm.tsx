@@ -133,7 +133,7 @@ export function ChildrenForm({
       <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
         <h3 className="text-sm font-bold text-slate-900">🙋 본인은?</h3>
         {!isEditMode && (
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-500">
             맞춤 알림에 활용돼요 (예: "엄마, 둘째에게 적합한…")
           </p>
         )}
@@ -173,7 +173,7 @@ export function ChildrenForm({
               <button
                 type="button"
                 onClick={() => removeChild(idx)}
-                className="text-[11px] text-slate-400 hover:text-rose-600"
+                className="text-xs text-slate-400 hover:text-rose-600"
               >
                 삭제
               </button>
@@ -207,7 +207,7 @@ export function ChildrenForm({
           <label className="block space-y-1.5">
             <span className="text-xs font-medium text-slate-700">
               생년월일{" "}
-              <span className="text-[11px] font-normal text-slate-400">
+              <span className="text-xs font-normal text-slate-400">
                 (출산 예정일 입력도 OK)
               </span>
             </span>
@@ -225,7 +225,7 @@ export function ChildrenForm({
           <label className="block space-y-1.5">
             <span className="text-xs font-medium text-slate-700">
               별명{" "}
-              <span className="text-[11px] font-normal text-slate-400">
+              <span className="text-xs font-normal text-slate-400">
                 (선택, 알림에 표시)
               </span>
             </span>
@@ -262,7 +262,7 @@ export function ChildrenForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-xl bg-slate-900 px-4 py-4 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
+        className="w-full rounded-xl bg-cocoa px-4 py-4 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
       >
         {submitting
           ? "저장 중…"

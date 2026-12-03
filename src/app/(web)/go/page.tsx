@@ -31,7 +31,7 @@ export default function GoPage() {
     <main className="mx-auto max-w-md px-4 pb-12 pt-5 break-keep" data-go-week={hub.week}>
       <GoTracker week={hub.week} />
       <header className="mb-5">
-        <p className="text-xs font-semibold text-rose-500">엄빠레이더 인스타</p>
+        <p className="text-xs font-semibold text-accent">엄빠레이더 인스타</p>
         <h1 className="mt-0.5 text-[22px] font-extrabold tracking-tight text-slate-900">이번 주 링크</h1>
       </header>
 
@@ -47,7 +47,7 @@ export default function GoPage() {
                   href={s.href}
                   data-go-slot={s.slot}
                   data-go-slug={s.slug}
-                  className="block rounded-2xl bg-white px-4 py-3.5 shadow-[0_2px_12px_rgba(15,23,42,0.06)] ring-1 ring-rose-100 active:bg-rose-50"
+                  className="block rounded-2xl bg-white px-4 py-3.5 shadow-soft ring-1 ring-rose-100 active:bg-rose-50"
                 >
                   {(s.when || s.said) && (
                     <span className="block text-[12px] leading-snug text-slate-500">
@@ -82,15 +82,15 @@ export default function GoPage() {
                   data-go-slot={c.slot}
                   data-go-slug={c.slug}
                   data-mode={c.sponsored ? "affiliate" : "checklist"}
-                  className="flex h-full flex-col rounded-2xl bg-white px-3.5 py-3 shadow-[0_2px_12px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 active:bg-slate-50"
+                  className="flex h-full flex-col rounded-2xl bg-white px-3.5 py-3 shadow-soft ring-1 ring-slate-100 active:bg-slate-50"
                 >
                   {c.sponsored && (
-                    <span className="mb-1 self-start rounded-full bg-amber-800 px-[7px] py-0.5 text-[11px] font-extrabold text-white">
+                    <span className="mb-1 self-start rounded-full bg-amber-800 px-[7px] py-0.5 text-xs font-extrabold text-white">
                       {AD_BADGE_LABEL}
                     </span>
                   )}
                   <span className="text-[14px] font-bold leading-snug text-slate-900">{c.title}</span>
-                  <span className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-slate-500">
+                  <span className="mt-1 line-clamp-2 text-xs leading-snug text-slate-500">
                     {c.guideTitle}
                   </span>
                 </Link>
@@ -104,7 +104,7 @@ export default function GoPage() {
         href={hub.appHref}
         data-go-slot="app"
         data-go-slug="home"
-        className="block rounded-2xl bg-rose-500 py-3.5 text-center text-[16px] font-extrabold text-white shadow-sm active:bg-rose-600"
+        className="block rounded-2xl bg-accent py-3.5 text-center text-[16px] font-extrabold text-white shadow-sm active:bg-rose-600"
       >
         엄빠레이더 시작하기
       </Link>

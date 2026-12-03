@@ -12,8 +12,11 @@
 // ============================================
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Post } from "@/shared/types/post";
 import { PostCard } from "@/modules/content/ui/PostCard";
+import { BearFace } from "@/shared/ui/Logo";
+import { BearPoseImage, type BearPose } from "@/shared/ui/Icon3D";
 import {
   listUserPostStatuses,
   subscribe,
@@ -37,11 +40,17 @@ export function MyRadarTabs({
   loggedIn,
   initialStatusMap,
 }: Props) {
-  const [tab, setTab] = useState<Tab>("interested");
+  // '전체' 화면 내 현황(관심·신청함·곧 마감)에서 ?tab= 으로 들어오면 그 탭부터
+  const searchParams = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => {
+    const t = searchParams.get("tab");
+    return t === "applied" || t === "past" ? t : "interested";
+  });
   const [statusMap, setStatusMap] = useState<
     Record<string, UserPostStatusValue>
   >(initialStatusMap ?? {});
   const [hydrated, setHydrated] = useState(Boolean(loggedIn));
+
 
   useEffect(() => {
     if (loggedIn) {
@@ -103,8 +112,8 @@ export function MyRadarTabs({
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
       <header className="mb-5">
-        <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-          🐻 내 레이더
+        <h1 className="flex items-center gap-2 text-[22px] tracking-tight text-cocoa">
+          <BearFace size={30} /> 내 레이더
         </h1>
         <p className="mt-1 text-xs text-slate-500">
           {loggedIn
@@ -154,7 +163,7 @@ function InterestedView({ posts }: { posts: Post[] }) {
   if (posts.length === 0) {
     return (
       <EmptyState
-        emoji="⭐"
+        pose="point"
         title="찜한 카드가 아직 없어요"
         description="마음에 드는 카드에 '관심'을 누르면 마감 임박 시 알림으로 알려드려요."
       />
@@ -164,7 +173,7 @@ function InterestedView({ posts }: { posts: Post[] }) {
     <>
       <NoticeBar
         tone="amber"
-        text="찜한 카드 · 마감 임박 시 알림으로 알려드려요 🔔"
+        text="찜한 카드 · 마감 임박 시 알림으로 알려드려요"
       />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {posts.map((post) => (
@@ -182,7 +191,7 @@ function AppliedView({ posts }: { posts: Post[] }) {
   if (posts.length === 0) {
     return (
       <EmptyState
-        emoji="📝"
+        pose="receipt"
         title="신청한 카드가 아직 없어요"
         description="신청 완료한 카드를 '신청함'으로 표시하면 여기서 모아볼 수 있어요."
       />
@@ -213,7 +222,7 @@ function PastView({
   if (byMonth.length === 0) {
     return (
       <EmptyState
-        emoji="📅"
+        pose="calendar"
         title="과거 신청·관심 이력이 없어요"
         description="마감된 카드 중 관심·신청 표시했던 것이 월별로 정리됩니다."
       />
@@ -225,7 +234,7 @@ function PastView({
         <section key={month}>
           <h2 className="mb-2 text-sm font-bold text-slate-700">
             {month}
-            <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+            <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">
               {posts.length}건
             </span>
           </h2>
@@ -241,7 +250,7 @@ function PastView({
                   className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white px-3 py-2.5 transition hover:bg-slate-50"
                 >
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${
                       statusMap[p.id] === "applied"
                         ? "bg-rose-100 text-rose-700"
                         : "bg-amber-100 text-amber-700"
@@ -251,7 +260,7 @@ function PastView({
                   </span>
                   <div className="min-w-0 flex-1">
                     {p.brand_name && (
-                      <p className="truncate text-[10px] text-rose-600">
+                      <p className="truncate text-xs text-rose-600">
                         {p.brand_name}
                       </p>
                     )}
@@ -293,14 +302,14 @@ function TabButton({
       onClick={onClick}
       className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition ${
         active
-          ? "bg-slate-900 text-white"
-          : "bg-white text-slate-600 hover:bg-slate-100"
+          ? "bg-accent text-white"
+          : "bg-white text-slate-600 shadow-soft hover:bg-slate-100"
       }`}
     >
       {label}
       {count !== null && count > 0 && (
         <span
-          className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+          className={`rounded-full px-1.5 py-0.5 text-xs ${
             active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
           }`}
         >
@@ -320,8 +329,8 @@ function NoticeBar({
 }) {
   const toneClass =
     tone === "amber"
-      ? "bg-amber-50 text-amber-800"
-      : "bg-rose-50 text-rose-800";
+      ? "bg-cream text-[#7A5418]"
+      : "bg-blush text-rose-800";
   return (
     <div
       className={`mb-4 rounded-xl px-3.5 py-2.5 text-xs font-medium ${toneClass}`}
@@ -332,20 +341,18 @@ function NoticeBar({
 }
 
 function EmptyState({
-  emoji,
+  pose,
   title,
   description,
 }: {
-  emoji: string;
+  pose: BearPose;
   title: string;
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-100 bg-white p-8 text-center">
-      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-50 text-2xl">
-        {emoji}
-      </div>
-      <p className="text-sm font-bold text-slate-900">{title}</p>
+    <div className="rounded-[22px] bg-white px-6 pb-7 pt-5 text-center shadow-soft">
+      <BearPoseImage pose={pose} height={132} className="mx-auto mb-2" />
+      <p className="font-round text-[15px] text-cocoa">{title}</p>
       <p className="mt-1 text-xs text-slate-500">{description}</p>
     </div>
   );

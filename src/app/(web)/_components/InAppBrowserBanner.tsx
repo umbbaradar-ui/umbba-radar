@@ -21,6 +21,7 @@ import {
   type EscapeAction,
   type InAppInfo,
 } from "@/shared/utils/inapp";
+import { BearPoseImage, Icon3D } from "@/shared/ui/Icon3D";
 
 const HIDE_KEY = "umbba-radar:inapp-banner-hidden";
 
@@ -103,16 +104,14 @@ export function InAppBrowserBanner() {
       className="relative z-30 border-b border-rose-100 bg-rose-50"
     >
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2">
-        <span aria-hidden="true" className="shrink-0 text-base">
-          🔔
-        </span>
+        <Icon3D name="bell" size={20} />
         <p className="min-w-0 flex-1 text-xs font-medium leading-snug text-slate-700">
           알림·관심 저장은 앱에서 돼요
         </p>
         <button
           type="button"
           onClick={handleEscape}
-          className="shrink-0 whitespace-nowrap rounded-full bg-rose-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-600"
+          className="shrink-0 whitespace-nowrap rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-accent-deep"
         >
           {ctaLabel} →
         </button>
@@ -130,7 +129,7 @@ export function InAppBrowserBanner() {
       </div>
       {guideOpen && (
         <div className="mx-auto max-w-6xl px-3 pb-2.5">
-          <ol className="space-y-1 break-keep rounded-xl bg-white px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-600 shadow-sm">
+          <ol className="space-y-1 break-keep rounded-xl bg-white px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 shadow-sm">
             <li>
               1. {APP_LABEL[info.app]} 화면 오른쪽 위(또는 아래) <strong className="text-slate-900">···</strong> 메뉴를 눌러요
             </li>

@@ -11,7 +11,7 @@ export function UserMenu({ user }: { user: SimpleUser | null }) {
     return (
       <Link
         href="/login"
-        className="rounded-full bg-slate-900 px-3.5 py-1.5 text-sm font-bold text-white hover:bg-slate-800"
+        className="rounded-full bg-cocoa px-3.5 py-1.5 text-sm font-bold text-white hover:bg-slate-800"
       >
         로그인
       </Link>

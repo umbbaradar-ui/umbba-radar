@@ -22,7 +22,7 @@ export default async function ArchivePage() {
         <p className="mt-1 text-xs text-slate-500">
           마감된 협찬·체험단 모음 · {posts.length}건
         </p>
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-xs text-slate-400">
           참고용 아카이브예요. 신청은 끝났을 가능성이 높습니다.
         </p>
       </header>

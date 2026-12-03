@@ -28,7 +28,7 @@ export function CoachCard({ step, index, total, onPrev, onNext, onSkip }: Props)
             key={i}
             className={
               i === index
-                ? "h-1.5 w-4 rounded-full bg-rose-500"
+                ? "h-1.5 w-4 rounded-full bg-accent"
                 : i < index
                   ? "h-1.5 w-1.5 rounded-full bg-rose-200"
                   : "h-1.5 w-1.5 rounded-full bg-slate-200"
@@ -65,7 +65,7 @@ export function CoachCard({ step, index, total, onPrev, onNext, onSkip }: Props)
           <button
             type="button"
             onClick={onNext}
-            className="rounded-lg bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-600 active:scale-95"
+            className="rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white transition hover:bg-accent-deep active:scale-95"
           >
             {isLast ? "시작하기" : "다음"}
           </button>

@@ -93,15 +93,15 @@ export function SplashScreen() {
           <span>혜택 정리 중</span>
           <span className="inline-flex gap-0.5">
             <span
-              className="h-1 w-1 animate-bounce rounded-full bg-rose-500"
+              className="h-1 w-1 animate-bounce rounded-full bg-accent"
               style={{ animationDelay: "0ms" }}
             />
             <span
-              className="h-1 w-1 animate-bounce rounded-full bg-rose-500"
+              className="h-1 w-1 animate-bounce rounded-full bg-accent"
               style={{ animationDelay: "120ms" }}
             />
             <span
-              className="h-1 w-1 animate-bounce rounded-full bg-rose-500"
+              className="h-1 w-1 animate-bounce rounded-full bg-accent"
               style={{ animationDelay: "240ms" }}
             />
           </span>

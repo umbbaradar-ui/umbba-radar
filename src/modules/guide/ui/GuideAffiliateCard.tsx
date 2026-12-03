@@ -123,14 +123,14 @@ export function GuideAffiliateCard({ data }: { data: GuideAffiliate }) {
       data-slot={SLOT}
       data-guide={slug}
       data-mode={mode}
-      className="mt-10 overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.06)] ring-1 ring-rose-100"
+      className="mt-10 overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-rose-100"
     >
       {sponsored && (
         <div
           role="note"
           className="flex items-start gap-2 bg-amber-100 px-3.5 py-2.5 text-[12.5px] leading-normal text-amber-800"
         >
-          <span className="mt-px shrink-0 rounded-full bg-amber-800 px-[7px] py-0.5 text-[11px] font-extrabold text-white">
+          <span className="mt-px shrink-0 rounded-full bg-amber-800 px-[7px] py-0.5 text-xs font-extrabold text-white">
             광고
           </span>
           <span>

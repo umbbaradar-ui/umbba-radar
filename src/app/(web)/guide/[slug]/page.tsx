@@ -150,14 +150,14 @@ export default async function GuideDetailPage({ params }: PageProps) {
       <article className="break-keep" data-track-zone="guide_body">
         <header className="mb-5">
           <div className="mb-2 flex flex-wrap gap-1">
-            <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold text-white">
+            <span className="rounded-full bg-cocoa px-2.5 py-0.5 text-xs font-bold text-white">
               {GUIDE_CATEGORY_LABELS[guide.category]}
             </span>
             {guide.stages.map((s) => (
               <Link
                 key={s}
                 href={`/guide?stage=${s}`}
-                className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
+                className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
               >
                 {STAGE_LABELS[s]}
               </Link>
@@ -181,7 +181,7 @@ export default async function GuideDetailPage({ params }: PageProps) {
 
         <section
           aria-labelledby="guide-answer"
-          className="mb-6 rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.06)] ring-1 ring-rose-100"
+          className="mb-6 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-rose-100"
         >
           <h2 id="guide-answer" className="mb-2 text-sm font-extrabold text-rose-700">
             3줄 요약
@@ -232,7 +232,7 @@ export default async function GuideDetailPage({ params }: PageProps) {
               {guide.faq.map((f, i) => (
                 <div key={i} className="px-4 py-4">
                   <h3 className="flex gap-2 text-[15px] font-bold leading-snug text-slate-900">
-                    <span aria-hidden className="text-rose-500">
+                    <span aria-hidden className="text-accent">
                       Q
                     </span>
                     {f.q}
@@ -320,7 +320,7 @@ export default async function GuideDetailPage({ params }: PageProps) {
 
       <Link
         href="/guide"
-        className="mt-8 block rounded-2xl bg-slate-900 px-4 py-3.5 text-center text-sm font-bold text-white hover:bg-slate-800"
+        className="mt-8 block rounded-2xl bg-cocoa px-4 py-3.5 text-center text-sm font-bold text-white hover:bg-slate-800"
       >
         시기별 가이드 전체 보기
       </Link>

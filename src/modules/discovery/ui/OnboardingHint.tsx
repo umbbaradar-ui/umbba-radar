@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { BearFace } from "@/shared/ui/Logo";
 
 const DISMISS_KEY = "umbba-onboarding-hint-dismissed";
 
@@ -37,10 +38,8 @@ export function OnboardingHint() {
   if (!show) return null;
 
   return (
-    <div className="mb-5 flex items-center gap-3 rounded-2xl border border-rose-100 bg-gradient-to-r from-rose-50 to-amber-50 px-4 py-3.5">
-      <span className="text-2xl" aria-hidden="true">
-        🐻
-      </span>
+    <div className="mb-5 flex items-center gap-3 rounded-2xl border border-rose-100 bg-gradient-to-r from-rose-50 to-cream px-4 py-3.5">
+      <BearFace size={36} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold text-slate-900">
           내 아이 시기에 딱 맞는 혜택만 받아보세요
@@ -51,7 +50,7 @@ export function OnboardingHint() {
       </div>
       <Link
         href="/signup"
-        className="shrink-0 rounded-full bg-rose-500 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-rose-600"
+        className="shrink-0 rounded-full bg-accent px-3.5 py-2 text-xs font-bold text-white transition hover:bg-accent-deep"
       >
         시작하기
       </Link>

@@ -113,14 +113,14 @@ function TabButton({
       onClick={onClick}
       className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition ${
         active
-          ? "bg-slate-900 text-white"
+          ? "bg-cocoa text-white"
           : "bg-white text-slate-600 hover:bg-slate-100"
       }`}
     >
       {label}
       {count !== null && (
         <span
-          className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+          className={`rounded-full px-1.5 py-0.5 text-xs ${
             active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
           }`}
         >

@@ -87,7 +87,7 @@ export function NotificationBell({ latestEventAt, variant = "desktop" }: Props) 
       {hasUnread && (
         <span
           aria-hidden="true"
-          className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white"
+          className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white"
         />
       )}
     </Link>

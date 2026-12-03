@@ -13,6 +13,7 @@ import {
 import { Logo } from "@/shared/ui/Logo";
 import { getCurrentUser } from "@/modules/user/service";
 import { safeNext } from "@/shared/utils/safe-next";
+import { Icon3D } from "@/shared/ui/Icon3D";
 
 interface PageProps {
   searchParams: Promise<{ next?: string; reason?: string }>;
@@ -34,7 +35,7 @@ export default async function SignupPage({ searchParams }: PageProps) {
       <div className="rounded-2xl bg-white p-6 shadow-sm">
         <header className="mb-6 text-center">
           <div className="flex justify-center">
-            <Logo size={48} className="text-rose-500" />
+            <Logo size={48} className="text-accent" />
           </div>
           <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900">
             {reason === "more" ? "더 보고 싶으시면" : "가입하고 시작하기"}
@@ -60,12 +61,12 @@ export default async function SignupPage({ searchParams }: PageProps) {
               {kakaoEnabled && <KakaoSignInButton next={next} />}
               {googleEnabled && <GoogleSignInButton next={next} />}
             </div>
-            <p className="mt-3 text-center text-[11px] text-slate-400">
+            <p className="mt-3 text-center text-xs text-slate-400">
               1초 가입 · 비밀번호 X
             </p>
             <div className="my-5 flex items-center gap-3">
               <div className="h-px flex-1 bg-slate-200" />
-              <span className="text-[11px] text-slate-400">또는</span>
+              <span className="text-xs text-slate-400">또는</span>
               <div className="h-px flex-1 bg-slate-200" />
             </div>
           </>
@@ -73,13 +74,13 @@ export default async function SignupPage({ searchParams }: PageProps) {
 
         <Link
           href={`/signup/email${next ? `?next=${encodeURIComponent(next)}` : ""}`}
-          className="flex w-full items-center justify-center gap-3 rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800"
+          className="flex w-full items-center justify-center gap-3 rounded-full bg-cocoa px-4 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800"
         >
-          <span aria-hidden="true">📧</span>
+          <Icon3D name="letter" size={20} />
           <span>이메일로 가입</span>
         </Link>
 
-        <div className="mt-5 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-400">
+        <div className="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-400">
           이미 가입했어요?
           <Link
             href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`}
@@ -90,7 +91,7 @@ export default async function SignupPage({ searchParams }: PageProps) {
         </div>
 
         <div className="mt-2 text-center">
-          <Link href="/" className="text-[11px] text-slate-400 underline">
+          <Link href="/" className="text-xs text-slate-400 underline">
             나중에 할게요 (둘러보기)
           </Link>
         </div>

@@ -5,16 +5,20 @@
 // ============================================
 
 import type { StageCategory } from "@/shared/types/post";
+import { STAGE_ICON3D, type Icon3DName } from "@/shared/ui/Icon3D";
 
 interface StageVisual {
+  /** 예전 이모지 (텍스트용으로만 남김) — 화면 아이콘은 icon(3D) 사용 */
   emoji: string;
+  /** 3D 아이콘 이름 (public/icons3d) */
+  icon: Icon3DName;
   /** Tailwind 배경 클래스 (옅은 톤) */
   bgClass: string;
   /** Tailwind 텍스트/외곽선 클래스 */
   accentClass: string;
 }
 
-export const STAGE_VISUALS: Record<StageCategory, StageVisual> = {
+export const STAGE_VISUALS: Record<StageCategory, Omit<StageVisual, "icon">> = {
   pregnancy: {
     emoji: "🤰",
     bgClass: "bg-pink-100",
@@ -65,5 +69,5 @@ export function pickPrimaryStage(
 /** 카드의 시기 배열 → 대표 시각화 정보 */
 export function getStageVisual(stages: StageCategory[]): StageVisual {
   const primary = pickPrimaryStage(stages);
-  return STAGE_VISUALS[primary];
+  return { ...STAGE_VISUALS[primary], icon: STAGE_ICON3D[primary] };
 }

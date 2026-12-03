@@ -35,7 +35,7 @@ export function GuideStageLinks({
       data-track-zone="explore_stage"
       className="mb-3 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      <span className="shrink-0 text-[11px] font-bold text-slate-500">
+      <span className="shrink-0 text-xs font-bold text-slate-500">
         📘 {STAGE_LABELS[stage]} 가이드
       </span>
       {guides.slice(0, limit).map((g) => (

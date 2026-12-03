@@ -28,6 +28,7 @@ import {
   ACTIVE_TYPE_TAGS,
   ACTIVE_TOPIC_CATEGORIES,
 } from "@/shared/types/post";
+import { BearPoseImage, Icon3D } from "@/shared/ui/Icon3D";
 import { PostCard } from "@/modules/content/ui/PostCard";
 import { CardSlot } from "@/modules/analytics/ui/CardSlot";
 import { AdSlot } from "@/modules/advertising/ui/AdSlot";
@@ -414,14 +415,14 @@ export function ExploreView({
               setFilters((f) => ({ ...f, q: e.target.value }))
             }
             placeholder="브랜드·키워드 검색"
-            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 pl-10 text-sm outline-none focus:border-rose-400"
+            className="w-full rounded-full border border-transparent bg-white px-4 py-3 pl-11 text-sm shadow-soft outline-none focus:border-rose-300"
           />
           <button
             type="submit"
             aria-label="검색"
-            className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5"
           >
-            🔍
+            <Icon3D name="search" size={18} priority />
           </button>
           {filters.q && (
             <button
@@ -438,20 +439,26 @@ export function ExploreView({
 
       {/* sticky 컨트롤바 — 스크롤 어디서든 필터·정렬 접근 */}
       {/* 모바일 미니헤더 실측 57px + 노치 안전영역(pt-safe) 아래에 붙임 */}
-      <div className="sticky top-[calc(57px+env(safe-area-inset-top))] z-30 -mx-4 mb-4 border-b border-slate-100 bg-white/90 px-4 py-2 backdrop-blur md:top-[61px]">
+      <div className="sticky top-[calc(57px+env(safe-area-inset-top))] z-30 -mx-4 mb-4 border-b border-line bg-paper/90 px-4 py-2 backdrop-blur md:top-[61px]">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
             className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition ${
               activeFilterCount > 0
-                ? "bg-slate-900 text-white"
-                : "bg-white text-slate-700 ring-1 ring-slate-200"
+                ? "bg-cocoa text-white"
+                : "bg-white text-slate-700 shadow-soft"
             }`}
           >
-            ⚙ 필터
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+              <circle cx="9" cy="7" r="2.2" fill="currentColor" />
+              <circle cx="15" cy="17" r="2.2" fill="currentColor" />
+            </svg>
+            필터
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-rose-500 px-1.5 text-[10px] text-white">
+              <span className="rounded-full bg-accent px-1.5 text-xs text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -462,7 +469,7 @@ export function ExploreView({
             {filters.stages.map((s) => (
               <FilterChip
                 key={s}
-                label={s === "my_child" ? "💛 내 아이" : STAGE_LABELS[s as StageCategory] ?? s}
+                label={s === "my_child" ? "♥ 내 아이" : STAGE_LABELS[s as StageCategory] ?? s}
                 onRemove={() => removeStage(s)}
               />
             ))}
@@ -546,7 +553,7 @@ export function ExploreView({
                 {myChildSplit && i === 0 && myChildSplit.mine.length > 0 && (
                   <SectionDivider
                     tone="mine"
-                    title="💛 우리 아이 시기 맞춤"
+                    title="우리 아이 시기 맞춤"
                     count={myChildSplit.mine.length}
                     sub={myChildStages.map((s) => STAGE_LABELS[s]).join(" · ")}
                   />
@@ -554,7 +561,7 @@ export function ExploreView({
                 {i === allAgesStart && (
                   <SectionDivider
                     tone="all"
-                    title="👨‍👩‍👧 전연령 신청 가능 상품도 확인하세요"
+                    title="전연령 신청 가능 상품도 확인하세요"
                     count={myChildSplit?.allAges.length ?? 0}
                     sub="리빙·가족 단위 혜택 — 시기와 상관없이 신청할 수 있어요"
                   />
@@ -604,7 +611,7 @@ export function ExploreView({
                     });
                     setGateOpen(true);
                   }}
-                  className="mt-2 rounded-full bg-rose-500 px-6 py-3 text-sm font-bold text-white transition hover:bg-rose-600 active:scale-[0.99]"
+                  className="mt-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-white transition hover:bg-accent-deep active:scale-[0.99]"
                 >
                   가입하고 나머지 {ordered.length - visibleCount}건 보기
                 </button>
@@ -697,11 +704,14 @@ function SectionDivider({
   return (
     <div className={`col-span-full ${tone === "all" ? "mt-2" : ""}`}>
       <div className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${box}`}>
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
+          <Icon3D name={tone === "mine" ? "heart" : "house"} size={22} />
+          <div className="min-w-0">
           <p className="text-xs font-bold">{title}</p>
-          {sub && <p className="mt-0.5 text-[11px] leading-snug opacity-80">{sub}</p>}
+          {sub && <p className="mt-0.5 text-xs leading-snug opacity-80">{sub}</p>}
+          </div>
         </div>
-        <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-bold">
+        <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-xs font-bold">
           {count}건
         </span>
       </div>
@@ -742,8 +752,9 @@ function EmptyState({
   }
 
   return (
-    <div className="py-16 text-center">
-      <p className="text-sm text-slate-400">이 조합은 0건이에요 🐻</p>
+    <div className="py-10 text-center">
+      <BearPoseImage pose="surprise" height={140} className="mx-auto mb-2" />
+      <p className="font-round text-[15px] text-cocoa">이 조합은 0건이에요</p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         {suggestions.slice(0, 3).map((s) => (
           <button
@@ -758,7 +769,7 @@ function EmptyState({
         <button
           type="button"
           onClick={onReset}
-          className="rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white"
+          className="rounded-full bg-accent px-4 py-2 text-xs font-bold text-white"
         >
           필터 초기화
         </button>
@@ -848,7 +859,7 @@ function FilterSheet({
                 active={draft.stages.includes("my_child")}
                 onClick={() => toggleStage("my_child")}
               >
-                💛 내 아이
+                ♥ 내 아이
               </SheetChip>
             )}
             {ACTIVE_STAGE_CATEGORIES.map((s) => (
@@ -927,7 +938,7 @@ function FilterSheet({
             disabled={count === 0}
             onClick={() => onApply(draft)}
             className={`flex-1 rounded-2xl py-3.5 text-sm font-bold text-white transition ${
-              count === 0 ? "bg-slate-300" : "bg-rose-500 hover:bg-rose-600"
+              count === 0 ? "bg-slate-300" : "bg-accent hover:bg-accent-deep"
             }`}
           >
             {count === 0 ? "조건을 하나 풀어보세요" : `${count}건 보기`}
@@ -950,10 +961,10 @@ function SheetSection({
   return (
     <div className="mb-5">
       <p className="mb-2 flex items-baseline gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
           {label}
         </span>
-        {hint && <span className="text-[10px] text-slate-300">{hint}</span>}
+        {hint && <span className="text-xs text-slate-300">{hint}</span>}
       </p>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
@@ -975,7 +986,7 @@ function SheetChip({
       onClick={onClick}
       className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${
         active
-          ? "bg-slate-900 text-white"
+          ? "bg-cocoa text-white"
           : "bg-slate-50 text-slate-600 ring-1 ring-slate-200"
       }`}
     >

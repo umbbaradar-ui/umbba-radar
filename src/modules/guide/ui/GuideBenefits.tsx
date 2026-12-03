@@ -79,7 +79,7 @@ export async function GuideBenefits({
         </p>
         <Link
           href="/explore"
-          className="mt-3 inline-block rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white"
+          className="mt-3 inline-block rounded-full bg-cocoa px-4 py-2 text-xs font-bold text-white"
         >
           전체 혜택 보기
         </Link>

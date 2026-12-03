@@ -24,7 +24,7 @@ export const TUTORIAL_VERSION = 2;
 export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: "intro",
-    title: "🐻 엄빠레이더에 오신 걸 환영해요",
+    title: "엄빠레이더에 오신 걸 환영해요",
     body: "엄빠레이더는 부모님 대신 매일 협찬·체험단·이벤트를 모아주는 ‘혜택 레이더’예요. 30초면 사용법을 다 익힐 수 있어요!",
   },
   {
@@ -77,7 +77,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   },
   {
     id: "outro",
-    title: "이제 시작해볼까요? 🎉",
-    body: "이 설명은 ‘더보기 → 사용법 다시보기’에서 언제든 다시 볼 수 있어요. 좋은 혜택 많이 챙겨가세요!",
+    title: "이제 시작해볼까요?",
+    body: "이 설명은 ‘전체 → 사용법’에서 언제든 다시 볼 수 있어요. 좋은 혜택 많이 챙겨가세요!",
   },
 ];

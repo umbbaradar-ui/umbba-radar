@@ -136,9 +136,9 @@ export function InstallBanner() {
       role="dialog"
       aria-label="앱 설치 안내"
     >
-      <div className="rounded-2xl border border-rose-100 bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.15)]">
+      <div className="rounded-2xl border border-rose-100 bg-white p-4 shadow-[0_10px_30px_rgba(120,60,50,0.16)]">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-amber-100">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-cream">
             {/* 마스코트 — 브랜드 통일 (📡 emoji 대체) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -176,7 +176,7 @@ export function InstallBanner() {
                 <a
                   href={PLAY_STORE_URL}
                   onClick={handlePlayClick}
-                  className="rounded-full bg-rose-500 px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-600"
+                  className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-accent-deep"
                 >
                   Google Play에서 설치
                 </a>
@@ -185,7 +185,7 @@ export function InstallBanner() {
                 <button
                   type="button"
                   onClick={handleInstall}
-                  className="rounded-full bg-rose-500 px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-600"
+                  className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-accent-deep"
                 >
                   설치하기
                 </button>

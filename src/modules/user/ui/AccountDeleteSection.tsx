@@ -38,8 +38,8 @@ export function AccountDeleteSection() {
 
   return (
     <section className="mt-8 rounded-2xl border border-rose-100 bg-rose-50/30 p-5">
-      <h2 className="text-sm font-bold text-rose-700">⚠️ 회원 탈퇴</h2>
-      <p className="mt-1 text-[11px] leading-relaxed text-rose-600">
+      <h2 className="text-sm font-bold text-rose-700">⚠︎ 회원 탈퇴</h2>
+      <p className="mt-1 text-xs leading-relaxed text-rose-600">
         탈퇴하면 계정과 모든 데이터(자녀 정보·관심·신청 기록·푸시 구독 등)가
         영구 삭제돼요. 복구는 불가능합니다. 다시 가입은 가능하지만 이전 데이터는
         돌아오지 않아요.
@@ -48,16 +48,16 @@ export function AccountDeleteSection() {
         type="button"
         onClick={handleDelete}
         disabled={pending}
-        className="mt-3 rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-600 disabled:opacity-60"
+        className="mt-3 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-accent-deep disabled:opacity-60"
       >
         {pending ? "탈퇴 처리 중…" : "탈퇴하기"}
       </button>
       {error && (
-        <p className="mt-2 rounded-lg bg-white px-3 py-2 text-[11px] text-rose-700">
+        <p className="mt-2 rounded-lg bg-white px-3 py-2 text-xs text-rose-700">
           탈퇴 실패: {error}
         </p>
       )}
-      <p className="mt-3 text-[10px] text-rose-500">
+      <p className="mt-3 text-xs text-accent">
         문의: umbba.radar@gmail.com · 자세한 안내{" "}
         <a href="/account-deletion" className="underline">
           /account-deletion

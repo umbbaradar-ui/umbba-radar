@@ -18,6 +18,7 @@ import { STAGE_LABELS } from "@/shared/types/post";
 import { getStageVisual } from "@/shared/utils/stage-visuals";
 import { formatRelativeTime } from "@/shared/utils/relative-time";
 import { calcDDay } from "@/shared/utils/dday";
+import { Icon3D } from "@/shared/ui/Icon3D";
 
 const STORAGE_KEY = "umbba-notif-last-seen";
 /** lastSeen 갱신 시 같은 탭의 NotificationBell이 즉시 재계산하도록 dispatch.
@@ -117,9 +118,9 @@ function NotificationItem({
       >
         {/* 좌측: 시기 이모지 */}
         <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${visual.bgClass} text-xl`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${visual.bgClass}`}
         >
-          <span aria-hidden="true">{visual.emoji}</span>
+          <Icon3D name={visual.icon} size={28} />
         </div>
 
         {/* 우측: 정보 */}
@@ -127,7 +128,7 @@ function NotificationItem({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               {item.post.brand_name && (
-                <p className="truncate text-[11px] font-semibold text-rose-600">
+                <p className="truncate text-xs font-semibold text-rose-600">
                   {item.post.brand_name}
                 </p>
               )}
@@ -137,9 +138,9 @@ function NotificationItem({
             </div>
             {dday && (
               <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-extrabold ${
                   dday.urgent
-                    ? "bg-rose-500 text-white"
+                    ? "bg-accent text-white"
                     : "bg-slate-100 text-slate-600"
                 }`}
               >
@@ -147,10 +148,10 @@ function NotificationItem({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500">
             {isUrgent ? (
               <span className="font-semibold text-rose-600">
-                ⚠️ {item.reason}
+                ⚠︎ {item.reason}
               </span>
             ) : (
               <span className={visual.accentClass}>

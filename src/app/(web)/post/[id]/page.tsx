@@ -174,7 +174,7 @@ export default async function PostDetailPage({ params }: PageProps) {
               dday && (
                 <span
                   className={`absolute left-4 top-4 rounded-full px-4 py-1.5 text-sm font-bold text-white ${
-                    dday.urgent ? "bg-rose-500" : "bg-slate-700/80"
+                    dday.urgent ? "bg-accent" : "bg-slate-700/80"
                   }`}
                 >
                   {dday.label}
@@ -220,7 +220,7 @@ export default async function PostDetailPage({ params }: PageProps) {
 
           {post.body && (
             <div className="rounded-xl bg-amber-50/60 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
                 {isReview ? "후기 요약" : "신청 방법"}
               </p>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
@@ -232,7 +232,7 @@ export default async function PostDetailPage({ params }: PageProps) {
           {post.deadline &&
             (post.deadline_unknown ? (
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-xs leading-relaxed text-amber-800">
-                <p className="font-semibold">⚠️ 마감일 미정</p>
+                <p className="font-semibold">⚠︎ 마감일 미정</p>
                 <p className="mt-1">
                   정확한 마감일이 안내되지 않은 카드예요. 등록일 기준{" "}
                   <strong>
@@ -269,7 +269,7 @@ export default async function PostDetailPage({ params }: PageProps) {
           <ExternalLinkButton
             postId={post.id}
             sourceUrl={post.source_url}
-            className="block w-full rounded-xl bg-slate-900 px-4 py-4 text-center text-sm font-bold text-white transition hover:bg-slate-800"
+            className="block w-full rounded-xl bg-cocoa px-4 py-4 text-center text-sm font-bold text-white transition hover:bg-slate-800"
           >
             신청하러 가기 →
           </ExternalLinkButton>
@@ -282,7 +282,7 @@ export default async function PostDetailPage({ params }: PageProps) {
             role={profile?.parent_role ?? null}
           />
 
-          <p className="text-center text-[11px] text-slate-400">
+          <p className="text-center text-xs text-slate-400">
             * 신청·체험은 외부 인스타·블로그 페이지에서 진행됩니다
           </p>
         </div>

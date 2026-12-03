@@ -93,7 +93,7 @@ export default async function SubmitPage({ searchParams }: PageProps) {
 
         <label className="block space-y-2">
           <span className="text-sm font-bold text-slate-900">
-            원문 링크 <span className="text-rose-500">*</span>
+            원문 링크 <span className="text-accent">*</span>
           </span>
           <input
             type="url"
@@ -103,14 +103,14 @@ export default async function SubmitPage({ searchParams }: PageProps) {
             placeholder="https://instagram.com/p/... 또는 블로그 링크"
             className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-rose-400"
           />
-          <span className="block text-[11px] text-slate-400">
+          <span className="block text-xs text-slate-400">
             인스타·블로그·카페 등 원본 페이지 주소
           </span>
         </label>
 
         <label className="block space-y-2">
           <span className="text-sm font-bold text-slate-900">
-            한 줄 설명 <span className="text-rose-500">*</span>
+            한 줄 설명 <span className="text-accent">*</span>
           </span>
           <textarea
             name="description"
@@ -121,7 +121,7 @@ export default async function SubmitPage({ searchParams }: PageProps) {
             placeholder="예: ○○ 분유 무료 샘플 신청 이벤트, 마감 5월 30일"
             className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-rose-400"
           />
-          <span className="block text-[11px] text-slate-400">
+          <span className="block text-xs text-slate-400">
             어떤 이벤트인지 짧게만 알려주세요. 분류는 저희가 합니다.
           </span>
         </label>
@@ -140,7 +140,7 @@ export default async function SubmitPage({ searchParams }: PageProps) {
           <label className="block space-y-2">
             <span className="text-sm font-bold text-slate-900">
               닉네임{" "}
-              <span className="text-[11px] font-normal text-slate-400">
+              <span className="text-xs font-normal text-slate-400">
                 (선택)
               </span>
             </span>
@@ -151,7 +151,7 @@ export default async function SubmitPage({ searchParams }: PageProps) {
               placeholder="예: 첫째맘 (비워두면 익명)"
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-rose-400"
             />
-            <span className="block text-[11px] text-slate-400">
+            <span className="block text-xs text-slate-400">
               채택 시 카드에 표시됩니다
             </span>
           </label>
@@ -159,12 +159,12 @@ export default async function SubmitPage({ searchParams }: PageProps) {
 
         <button
           type="submit"
-          className="w-full rounded-xl bg-slate-900 px-4 py-4 text-sm font-bold text-white transition hover:bg-slate-800 active:scale-[0.99]"
+          className="w-full rounded-xl bg-cocoa px-4 py-4 text-sm font-bold text-white transition hover:bg-slate-800 active:scale-[0.99]"
         >
           제보하기
         </button>
 
-        <p className="text-center text-[11px] text-slate-400">
+        <p className="text-center text-xs text-slate-400">
           관리자가 검토한 후 공개됩니다. 보통 1~2일 안에 반영돼요.
         </p>
       </form>

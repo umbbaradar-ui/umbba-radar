@@ -16,6 +16,7 @@ import {
 import { signOutAction } from "@/modules/user/actions";
 import { PushToggle } from "@/modules/notification/ui/PushToggle";
 import { AccountDeleteSection } from "@/modules/user/ui/AccountDeleteSection";
+import { Icon3D } from "@/shared/ui/Icon3D";
 
 // VAPID 공개 키 — env 미설정 시 PushToggle이 'unsupported' 처리
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
@@ -88,13 +89,15 @@ export default async function MePage({ searchParams }: PageProps) {
           href="/my"
           className="rounded-xl bg-white p-4 text-center text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
         >
-          ⭐ 내 카드
+          <Icon3D name="heart" size={26} className="mx-auto mb-1 block" />
+          내 카드
         </Link>
         <Link
           href="/archive"
           className="rounded-xl bg-white p-4 text-center text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
         >
-          🗓️ 지난 이벤트
+          <Icon3D name="calendar" size={26} className="mx-auto mb-1 block" />
+          지난 이벤트
         </Link>
       </section>
 

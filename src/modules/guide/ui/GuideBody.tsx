@@ -52,7 +52,7 @@ function Block({ block }: { block: GuideBlock }) {
       );
     case "ol":
       return (
-        <ol className="list-decimal space-y-1.5 pl-5 marker:font-bold marker:text-rose-500">
+        <ol className="list-decimal space-y-1.5 pl-5 marker:font-bold marker:text-accent">
           {block.items.map((item, i) => (
             <li key={i}>
               <Inline text={item} />

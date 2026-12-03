@@ -30,7 +30,7 @@ export function NotificationsHeader({ subtitle }: Props) {
   };
 
   return (
-    <div className="pt-safe sticky top-0 z-30 border-b border-amber-100 bg-white/95 backdrop-blur">
+    <div className="pt-safe sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
         <button
           type="button"
@@ -44,7 +44,7 @@ export function NotificationsHeader({ subtitle }: Props) {
           <h1 className="text-base font-extrabold tracking-tight text-slate-900">
             알림
           </h1>
-          <p className="truncate text-[11px] text-slate-500">{subtitle}</p>
+          <p className="truncate text-xs text-slate-500">{subtitle}</p>
         </div>
       </div>
     </div>

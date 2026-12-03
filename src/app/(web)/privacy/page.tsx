@@ -1,6 +1,6 @@
 // ============================================
 // 개인정보처리방침 — /privacy
-// ⚠️ 초안. 실제 출시 전 개인정보보호법 준수 여부 법무 검토 필수.
+// ⚠︎ 초안. 실제 출시 전 개인정보보호법 준수 여부 법무 검토 필수.
 // ============================================
 
 import type { Metadata } from "next";
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           {formatKoreanDate(PARTNER_NOTICE_POSTED)}
         </p>
         <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-700">
-          ⚠️ 본 방침은 <strong>초안(draft)</strong>입니다. 정식 출시 전
+          ⚠︎ 본 방침은 <strong>초안(draft)</strong>입니다. 정식 출시 전
           개인정보보호법·정보통신망법 준수 여부 법무 검토가 필요합니다.
         </div>
       </header>

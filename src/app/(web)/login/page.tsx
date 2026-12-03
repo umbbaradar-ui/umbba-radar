@@ -10,6 +10,7 @@ import {
   KakaoSignInButton,
 } from "@/modules/user/ui/SignInButton";
 import { Logo } from "@/shared/ui/Logo";
+import { BearPoseImage, Icon3D } from "@/shared/ui/Icon3D";
 
 interface PageProps {
   searchParams: Promise<{ next?: string }>;
@@ -22,12 +23,13 @@ export default async function LoginPage({ searchParams }: PageProps) {
 
   return (
     <main className="mx-auto max-w-md px-5 py-10">
-      <div className="rounded-2xl bg-white p-6 shadow-sm">
+      <div className="relative rounded-[26px] bg-white p-6 shadow-soft">
         <header className="mb-6 space-y-1 text-center">
-          <div className="flex justify-center">
-            <Logo size={36} className="text-rose-500" />
+          <div className="-mt-2 mb-1 flex items-end justify-center gap-1">
+            <BearPoseImage pose="full" height={128} priority />
+            <Logo size={36} className="mb-2" />
           </div>
-          <h1 className="text-lg font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-xl tracking-tight text-cocoa">
             엄빠레이더에 로그인
           </h1>
           <p className="text-xs text-slate-500">
@@ -45,7 +47,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
             </div>
             <div className="my-5 flex items-center gap-3">
               <div className="h-px flex-1 bg-slate-200" />
-              <span className="text-[11px] text-slate-400">또는</span>
+              <span className="text-xs text-slate-400">또는</span>
               <div className="h-px flex-1 bg-slate-200" />
             </div>
           </>
@@ -53,17 +55,17 @@ export default async function LoginPage({ searchParams }: PageProps) {
 
         <Link
           href={`/login/email${next ? `?next=${encodeURIComponent(next)}` : ""}`}
-          className="flex w-full items-center justify-center gap-3 rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800"
+          className="flex w-full items-center justify-center gap-3 rounded-full bg-cocoa px-4 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 active:scale-[0.99]"
         >
-          <span aria-hidden="true">📧</span>
+          <Icon3D name="letter" size={20} />
           <span>이메일로 로그인</span>
         </Link>
 
-        <p className="mt-6 text-center text-[11px] text-slate-400">
+        <p className="mt-6 text-center text-xs text-slate-400">
           비로그인 시 카드 4건까지만 자유롭게 열어볼 수 있어요.
         </p>
 
-        <div className="mt-5 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-400">
+        <div className="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-400">
           처음이세요?
           <Link
             href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}
@@ -74,7 +76,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
         </div>
 
         <div className="mt-2 text-center">
-          <Link href="/" className="text-[11px] text-slate-400 underline">
+          <Link href="/" className="text-xs text-slate-400 underline">
             ← 둘러보기로 돌아가기
           </Link>
         </div>

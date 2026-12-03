@@ -81,9 +81,9 @@ export default function AccountDeletionPage() {
         >
           <a
             href="/me"
-            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-rose-500 px-5 py-3 text-sm font-bold text-white hover:bg-rose-600"
+            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-white hover:bg-accent-deep"
           >
-            🗑 마이페이지로 이동
+            마이페이지로 이동
           </a>
         </Step>
 
