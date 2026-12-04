@@ -87,8 +87,8 @@ const PRESET_KEYWORDS = [
   "물티슈",
   "아기띠",
   "장난감",
-  "젖병",
-  "분유",
+  // 분유·젖병은 같은 카드가 양쪽에 겹쳐 한 칸으로 합침 (와이프 요청 12/3). '·'로 나눈 말 중 하나만 맞아도 매칭
+  "분유·젖병",
   "내복",
 ];
 
@@ -97,6 +97,8 @@ function normKw(s: string): string {
 }
 
 function matchKeyword(post: Post, kw: string): boolean {
+  // "분유·젖병"처럼 묶은 칸은 나눈 말 중 하나라도 맞으면 포함(한 카드는 한 번만)
+  if (kw.includes("·")) return kw.split("·").some((part) => matchKeyword(post, part));
   const k = normKw(kw);
   if (k.length < 2) return false;
   const strong = [
