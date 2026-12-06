@@ -314,10 +314,13 @@ export function InstallSheetEntry({ onClick }: SheetEntryProps) {
 export function InstallQuickTile({
   children,
   className,
+  navTile,
 }: {
   /** 칸 안 내용(아이콘 + 라벨) — 화면 쪽에서 모양을 정한다 */
   children: React.ReactNode;
   className?: string;
+  /** '메뉴' 칸 클릭 이벤트 key(C576 0013) — data-nav-tile 로만 붙는다(동작 변화 없음) */
+  navTile?: string;
 }) {
   const { state, handleClick, modal } = useInstallHandler();
 
@@ -325,7 +328,7 @@ export function InstallQuickTile({
 
   return (
     <>
-      <button type="button" onClick={handleClick} className={className}>
+      <button type="button" onClick={handleClick} className={className} data-nav-tile={navTile}>
         {children}
       </button>
       {modal}

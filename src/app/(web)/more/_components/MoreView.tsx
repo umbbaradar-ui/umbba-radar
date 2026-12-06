@@ -23,6 +23,21 @@ import { BearPoseImage, Icon3D, type Icon3DName } from "@/shared/ui/Icon3D";
 import { STAGE_LABELS } from "@/shared/types/post";
 import { calcMonthsOld, getStagesForChild } from "@/shared/utils/stages";
 import { calcDDay } from "@/shared/utils/dday";
+import { track } from "@/modules/analytics/service";
+import { NAV_CLICK_EVENT, navTileProps } from "@/modules/analytics/navClick";
+
+/**
+ * '메뉴' 칸 클릭 이벤트(C576 0013) — data-nav-tile 이 붙은 칸을 누르면 nav_click 1건.
+ * capture 단계라 칸의 원래 onClick(사용법 이동 등)보다 먼저 보낸다. 동작·화면은 그대로.
+ * 포털 모달(푸시 설정) 안 클릭은 DOM 조상에 칸이 없어 세지 않는다.
+ */
+function onMenuClickCapture(e: React.MouseEvent<HTMLElement>) {
+  const target = e.target as Element | null;
+  const el = target?.closest?.("[data-nav-tile]");
+  if (!el || !e.currentTarget.contains(el)) return;
+  const props = navTileProps(el.getAttribute("data-nav-tile"));
+  if (props) track(NAV_CLICK_EVENT, props);
+}
 
 interface Props {
   loggedIn: boolean;
@@ -93,7 +108,7 @@ export function MoreView({
   }, [child, userName]);
 
   return (
-    <main className="mx-auto max-w-md px-4 pb-6 pt-3">
+    <main className="mx-auto max-w-md px-4 pb-6 pt-3" onClickCapture={onMenuClickCapture}>
       <h1 className="mb-3 px-1 text-[22px] text-cocoa">메뉴</h1>
 
       {/* 1. 내 카드 */}
@@ -121,6 +136,7 @@ export function MoreView({
         {loggedIn ? (
           <Link
             href={kids.length > 0 ? "/me" : "/signup/profile"}
+            data-nav-tile="me_child"
             className="shrink-0 rounded-full bg-cocoa px-3.5 py-2.5 text-xs font-bold text-white active:scale-95"
           >
             아이 정보
@@ -128,6 +144,7 @@ export function MoreView({
         ) : (
           <Link
             href="/login?next=/more"
+            data-nav-tile="me_login"
             className="shrink-0 rounded-full bg-cocoa px-3.5 py-2.5 text-xs font-bold text-white active:scale-95"
           >
             로그인하기
@@ -137,27 +154,28 @@ export function MoreView({
 
       {/* 2. 내 현황 3칸 — 누르면 내 레이더 해당 탭 */}
       <section className="mt-2.5 flex divide-x divide-line rounded-[22px] bg-white shadow-soft">
-        <StatCell href="/my?tab=interested" label="관심" n={hydrated ? stats.interested : null} />
-        <StatCell href="/my?tab=applied" label="신청함" n={hydrated ? stats.applied : null} />
-        <StatCell href="/my?tab=interested" label="곧 마감" n={hydrated ? stats.soon : null} hot />
+        <StatCell href="/my?tab=interested" tile="stat_interested" label="관심" n={hydrated ? stats.interested : null} />
+        <StatCell href="/my?tab=applied" tile="stat_applied" label="신청함" n={hydrated ? stats.applied : null} />
+        <StatCell href="/my?tab=interested" tile="stat_soon" label="곧 마감" n={hydrated ? stats.soon : null} hot />
       </section>
 
       {/* 3. 바로가기 8칸 */}
       <SubTitle>바로가기</SubTitle>
       <section className="grid grid-cols-4 gap-2">
-        <QuickLink href="/explore?type=giveaway" icon="gift" label="증정 이벤트" />
-        <QuickLink href="/explore?type=experience" icon="camera" label="체험단" />
-        <QuickLink href="/explore?type=supporters" icon="megaphone" label="서포터즈" />
-        <QuickLink href="/explore?type=kids_model" icon="balloon" label="키즈모델" />
-        <QuickLink href="/notifications" icon="bell" label="알림함" />
-        <QuickLink href="/archive" icon="calendar" label="지난 이벤트" />
-        <InstallQuickTile className={QUICK_CLASS}>
+        <QuickLink href="/explore?type=giveaway" tile="giveaway" icon="gift" label="증정 이벤트" />
+        <QuickLink href="/explore?type=experience" tile="experience" icon="camera" label="체험단" />
+        <QuickLink href="/explore?type=supporters" tile="supporters" icon="megaphone" label="서포터즈" />
+        <QuickLink href="/explore?type=kids_model" tile="kids_model" icon="balloon" label="키즈모델" />
+        <QuickLink href="/notifications" tile="notifications" icon="bell" label="알림함" />
+        <QuickLink href="/archive" tile="archive" icon="calendar" label="지난 이벤트" />
+        <InstallQuickTile className={QUICK_CLASS} navTile="install">
           <Icon3D name="phone" size={32} />
           앱 설치
         </InstallQuickTile>
         {/* 사용법 다시보기 — 본 기록 지우고 홈에서 튜토리얼 재노출 (기존 시트와 같은 동작) */}
         <button
           type="button"
+          data-nav-tile="tutorial"
           onClick={() => {
             clearTutorialSeen();
             window.location.href = "/";
@@ -173,6 +191,7 @@ export function MoreView({
       <SubTitle>이벤트 제보</SubTitle>
       <Link
         href="/submit"
+        data-nav-tile="submit"
         className="relative block min-h-[96px] overflow-hidden rounded-[22px] bg-gradient-to-br from-cream to-[#FFE9E4] py-3.5 pl-4 pr-[104px] active:scale-[0.99]"
       >
         <p className="text-xs font-extrabold text-[#9A6420]">못 본 이벤트가 있나요?</p>
@@ -187,9 +206,10 @@ export function MoreView({
       {/* 5. 설정 */}
       <SubTitle>설정</SubTitle>
       <section className="divide-y divide-line overflow-hidden rounded-[22px] bg-white shadow-soft">
-        <PushSettingsRow />
+        <PushSettingsRow navTile="push_settings" />
         <Link
           href={loggedIn ? "/me" : "/login?next=/me"}
+          data-nav-tile="child_edit"
           className="flex items-center gap-2.5 px-4 py-3.5 text-sm font-semibold text-cocoa active:bg-paper"
         >
           <Icon3D name="baby" size={22} />
@@ -202,30 +222,30 @@ export function MoreView({
 
       {/* 6. 맨 아래 작은 글씨 줄 */}
       <nav className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 px-2 text-xs text-muted">
-        <Link href="/business" className="py-1 underline-offset-2 active:underline">
+        <Link href="/business" data-nav-tile="business" className="py-1 underline-offset-2 active:underline">
           업체·브랜드 문의
         </Link>
         <Dot />
-        <Link href="/about/partners" className="py-1 underline-offset-2 active:underline">
+        <Link href="/about/partners" data-nav-tile="partners" className="py-1 underline-offset-2 active:underline">
           광고·제휴 안내
         </Link>
         <Dot />
-        <Link href="/terms" className="py-1 underline-offset-2 active:underline">
+        <Link href="/terms" data-nav-tile="terms" className="py-1 underline-offset-2 active:underline">
           이용약관
         </Link>
         <Dot />
-        <Link href="/privacy" className="py-1 underline-offset-2 active:underline">
+        <Link href="/privacy" data-nav-tile="privacy" className="py-1 underline-offset-2 active:underline">
           개인정보처리방침
         </Link>
         <Dot />
         {loggedIn ? (
           <form action={signOutAction} className="inline">
-            <button type="submit" className="py-1 text-xs text-muted active:underline">
+            <button type="submit" data-nav-tile="logout" className="py-1 text-xs text-muted active:underline">
               로그아웃
             </button>
           </form>
         ) : (
-          <Link href="/login?next=/more" className="py-1 active:underline">
+          <Link href="/login?next=/more" data-nav-tile="login" className="py-1 active:underline">
             로그인
           </Link>
         )}
@@ -237,9 +257,19 @@ export function MoreView({
 const QUICK_CLASS =
   "flex flex-col items-center justify-center gap-1 whitespace-nowrap rounded-[18px] bg-white px-0.5 pb-2.5 pt-3 text-center text-xs font-bold tracking-tight text-cocoa shadow-soft transition active:scale-95";
 
-function QuickLink({ href, icon, label }: { href: string; icon: Icon3DName; label: string }) {
+function QuickLink({
+  href,
+  tile,
+  icon,
+  label,
+}: {
+  href: string;
+  tile: string;
+  icon: Icon3DName;
+  label: string;
+}) {
   return (
-    <Link href={href} className={QUICK_CLASS}>
+    <Link href={href} data-nav-tile={tile} className={QUICK_CLASS}>
       <Icon3D name={icon} size={32} />
       {label}
     </Link>
@@ -248,11 +278,13 @@ function QuickLink({ href, icon, label }: { href: string; icon: Icon3DName; labe
 
 function StatCell({
   href,
+  tile,
   label,
   n,
   hot,
 }: {
   href: string;
+  tile: string;
   label: string;
   n: number | null;
   hot?: boolean;
@@ -260,6 +292,7 @@ function StatCell({
   return (
     <Link
       href={href}
+      data-nav-tile={tile}
       className="flex-1 py-3 text-center text-xs font-semibold text-muted transition active:bg-paper"
     >
       <b className={`font-round block text-xl ${hot && n ? "text-accent-deep" : "text-cocoa"}`}>

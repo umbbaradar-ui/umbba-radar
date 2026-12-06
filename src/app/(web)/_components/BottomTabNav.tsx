@@ -14,6 +14,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon3D, type Icon3DName } from "@/shared/ui/Icon3D";
+import { track } from "@/modules/analytics/service";
+import { NAV_CLICK_EVENT, navTabProps, type NavTab } from "@/modules/analytics/navClick";
 
 export function BottomTabNav() {
   const pathname = usePathname();
@@ -26,16 +28,18 @@ export function BottomTabNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur md:hidden">
       <div className="pb-safe mx-auto flex max-w-md px-1.5">
-        <Tab href="/" label="홈" icon="house" active={isHome} />
-        <Tab href="/explore" label="탐색" icon="search" active={isExplore} />
+        <Tab href="/" to="home" pathname={pathname} label="홈" icon="house" active={isHome} />
+        <Tab href="/explore" to="explore" pathname={pathname} label="탐색" icon="search" active={isExplore} />
         <Tab
           href="/my"
+          to="my"
+          pathname={pathname}
           label="내 레이더"
           icon="heart"
           active={isMy}
           dataTutorial="tab-my"
         />
-        <Tab href="/more" label="메뉴" icon="compass" active={isMore} />
+        <Tab href="/more" to="more" pathname={pathname} label="메뉴" icon="compass" active={isMore} />
       </div>
     </nav>
   );
@@ -43,12 +47,17 @@ export function BottomTabNav() {
 
 function Tab({
   href,
+  to,
+  pathname,
   label,
   icon,
   active,
   dataTutorial,
 }: {
   href: string;
+  /** nav_click 의 to (C576 0013) */
+  to: NavTab;
+  pathname: string | null;
   label: string;
   icon: Icon3DName;
   active: boolean;
@@ -59,6 +68,8 @@ function Tab({
     <Link
       href={href}
       data-tutorial={dataTutorial}
+      // 클릭 자체를 센다(C576 0013). 같은 탭 재클릭도 re:true 로 기록 — 동작은 그대로
+      onClick={() => track(NAV_CLICK_EVENT, navTabProps(to, pathname, active))}
       aria-current={active ? "page" : undefined}
       className={`flex flex-1 flex-col items-center justify-center gap-0.5 pb-2 pt-2 text-xs font-bold transition active:scale-95 ${
         active ? "text-accent-deep" : "text-muted/80"

@@ -66,7 +66,8 @@ export function PushSettingsEntry({ onOpen }: { onOpen?: () => void }) {
 // '전체' 화면 설정 줄 — 같은 모달을 열고, 오른쪽에 현재 상태를 짧게 보여준다
 // (2026-12-03 디자인 개편: 더보기 시트 → 전체 화면)
 // ============================================
-export function PushSettingsRow() {
+/** navTile: '메뉴' 칸 클릭 이벤트 key(C576 0013) — data-nav-tile 로만 붙는다(동작 변화 없음) */
+export function PushSettingsRow({ navTile }: { navTile?: string } = {}) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>("loading");
 
@@ -94,6 +95,7 @@ export function PushSettingsRow() {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        data-nav-tile={navTile}
         className="flex w-full items-center gap-2.5 px-4 py-3.5 text-left text-sm font-semibold text-cocoa transition active:bg-paper"
       >
         <Icon3D name="bell" size={22} />
