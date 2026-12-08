@@ -7,6 +7,7 @@
 // 가드레일: 시각당 1건(사용자 단위 push_send_log UNIQUE), 0건 발송 금지,
 // 조용한 시간(21:00~08:00 KST) 발송 금지, 오늘 이미 방문한 사람은 아침 생략,
 // 14일+ 미방문은 아침 알림 주 1회, 3일+ 미방문은 문구 강조.
+// 열림 측정(0014): url 끝 `pk=<mc|mn|e1|em>-<건수>` → 도착 화면이 push_open 1행 후 꼬리 삭제(analytics/pushOpen.ts)
 // ============================================
 
 import "server-only";
@@ -21,6 +22,7 @@ import {
   type PushPayload,
   type SubscriptionWithPrefs,
 } from "./push-service";
+import { withPushTail, type PushKind } from "@/modules/analytics/pushOpen";
 
 export type DigestSlot = "morning" | "evening";
 
@@ -51,6 +53,8 @@ export interface DigestResult {
   failedDevices: number;
   goneDevices: number;
   preview?: Array<{ user: string; title: string; body: string; count: number }>;
+  /** 열림 측정(0014) — 종류별 보낸 사람·기기 수(실제 발송 성공 기준). push_weekly.sql 분모 */
+  by_kind?: Partial<Record<PushKind, { users: number; devices: number }>>;
 }
 
 interface Plan {
@@ -58,6 +62,7 @@ interface Plan {
   subs: SubscriptionWithPrefs[];
   payload: PushPayload;
   count: number;
+  pk: PushKind;
 }
 
 function groupByUser(subs: SubscriptionWithPrefs[]): Map<string, SubscriptionWithPrefs[]> {
@@ -165,6 +170,7 @@ async function planMorning(
     const newDevices = devicesWanting(subs, ["new"]);
 
     let payload: PushPayload | null = null;
+    let pk: PushKind = "mc";
     let count = 0;
     let devices: SubscriptionWithPrefs[] = [];
 
@@ -179,19 +185,20 @@ async function planMorning(
             ? `${awayLabel}못 본 맞춤 혜택이 있어요`
             : "내 아이 맞춤 혜택이 새로 떴어요",
           body: `우리 아이 시기에 맞는 새 혜택 ${count}건 — 놓치기 전에 확인해 보세요`,
-          url: "/notifications",
+          url: withPushTail("/notifications", "mc", count),
           tag: "morning-digest",
         };
       }
     }
     if (!payload && newDevices.length > 0) {
+      pk = "mn";
       count = posts.length;
       if (count >= 3) {
         devices = newDevices;
         payload = {
           title: awayLabel ? `${awayLabel}새 혜택 ${count}건이 쌓였어요` : `새 혜택 ${count}건이 올라왔어요`,
           body: "임신·출산·육아 협찬·체험단을 모아 뒀어요",
-          url: "/",
+          url: withPushTail("/", "mn", count),
           tag: "morning-digest",
         };
       }
@@ -200,7 +207,7 @@ async function planMorning(
       skipped.nothing_new = (skipped.nothing_new ?? 0) + 1;
       continue;
     }
-    plans.push({ userId, subs: devices, payload, count });
+    plans.push({ userId, subs: devices, payload, count, pk });
   }
   return plans;
 }
@@ -259,16 +266,16 @@ async function planEvening(
         ? {
             title: `내일 마감! ${first.brand_name ?? "관심 카드"}`,
             body: first.title,
-            url: `/post/${first.id}`,
+            url: withPushTail(`/post/${first.id}`, "e1", 1),
             tag: "evening-deadline",
           }
         : {
             title: `관심 카드 ${due.length}건이 내일 마감돼요`,
             body: `${first.brand_name ?? first.title} 외 ${due.length - 1}건 — 오늘 신청해 두세요`,
-            url: "/my",
+            url: withPushTail("/my", "em", due.length),
             tag: "evening-deadline",
           };
-    plans.push({ userId, subs: devices, payload, count: due.length });
+    plans.push({ userId, subs: devices, payload, count: due.length, pk: due.length === 1 ? "e1" : "em" });
   }
   return plans;
 }
@@ -373,7 +380,13 @@ export async function runDigest(
     result.sentDevices += stats.sent;
     result.failedDevices += stats.failed;
     result.goneDevices += stats.gone;
-    if (stats.sent > 0) result.sentUsers++;
+    if (stats.sent > 0) {
+      result.sentUsers++;
+      const k = (result.by_kind ??= {})[plan.pk] ?? { users: 0, devices: 0 };
+      k.users++;
+      k.devices += stats.sent;
+      result.by_kind[plan.pk] = k;
+    }
     if (logId !== null) {
       await supabaseServer
         .from("push_send_log")
@@ -383,7 +396,7 @@ export async function runDigest(
       await supabaseServer.from("events").insert({
         event_name: "push_sent",
         user_id: plan.userId,
-        properties: { kind: slot, ref_key: refKey, count: plan.count, ...stats },
+        properties: { kind: slot, ref_key: refKey, count: plan.count, pk: plan.pk, ...stats },
       });
     }
   }

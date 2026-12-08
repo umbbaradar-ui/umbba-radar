@@ -7,10 +7,24 @@
 // ============================================
 
 import { useEffect } from "react";
+import { track } from "@/modules/analytics/service";
+import { recordPushOpen } from "@/modules/analytics/pushOpen";
 
 export function ServiceWorkerRegister() {
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    // 푸시 알림 열림(0014) — 주소 꼬리 pk=… 가 있을 때만 push_open 1행 + 꼬리 삭제(화면 변화 0)
+    try {
+      recordPushOpen({
+        href: () => window.location.href,
+        replace: (u) => window.history.replaceState(window.history.state, "", u),
+        send: (name, props) => track(name, { ...props }),
+      });
+    } catch {
+      // 측정 실패는 무시
+    }
+
     if (!("serviceWorker" in navigator)) return;
 
     // dev에선 SW가 HMR과 충돌해서 페이지가 stale해질 수 있음. production만.
