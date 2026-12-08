@@ -13,12 +13,13 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { unsubscribePushAction } from "../actions";
+import { unsubscribePushAction, updatePushCategoriesAction } from "../actions";
 import { Icon3D, type Icon3DName } from "@/shared/ui/Icon3D";
 import {
   detectPushStatusQuick,
   detectPushStatus as detectStatus,
   enablePushOnThisDevice,
+  enableFailMessage,
   loadPushPref as loadPref,
   savePushPref as savePref,
   type PushStatus as Status,
@@ -84,7 +85,9 @@ export function PushSettingsRow() {
             ? "홈 화면 추가 후 가능"
             : status === "permission-denied"
               ? "차단됨"
-              : "꺼짐";
+              : status === "need-login"
+                ? "로그인 필요"
+                : "꺼짐";
 
   return (
     <>
@@ -199,9 +202,16 @@ function PushSettingsModal({ onClose }: { onClose: () => void }) {
     setStatus("working");
     try {
       // 권한 요청 → 선호 저장 → 구독·서버 저장 (push-client 공용 로직)
-      const { permission } = await enablePushOnThisDevice(categories);
-      if (permission !== "granted") {
-        setStatus(permission === "denied" ? "permission-denied" : "ready");
+      const res = await enablePushOnThisDevice(categories);
+      if (!res.subscribed) {
+        setStatus(
+          res.reason === "permission-denied"
+            ? "permission-denied"
+            : res.reason === "login"
+              ? "need-login"
+              : "ready"
+        );
+        if (res.reason !== "permission-denied") setError(enableFailMessage(res.reason));
         return;
       }
       setStatus("on");
@@ -216,8 +226,8 @@ function PushSettingsModal({ onClose }: { onClose: () => void }) {
     setStatus("working");
     try {
       if ("serviceWorker" in navigator) {
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.getSubscription();
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
         if (sub) {
           try {
             await unsubscribePushAction(sub.endpoint);
@@ -240,13 +250,19 @@ function PushSettingsModal({ onClose }: { onClose: () => void }) {
   }
 
   function toggleCategory(id: string) {
-    setSelected((prev) => {
-      const next = prev.includes(id)
-        ? prev.filter((x) => x !== id)
-        : [...prev, id];
-      savePref(next);
-      return next;
-    });
+    const next = selected.includes(id)
+      ? selected.filter((x) => x !== id)
+      : [...selected, id];
+    setSelected(next);
+    savePref(next);
+    // 켜져 있으면 서버에도 반영 — 발송 cron은 서버 값을 읽는다
+    if (status === "on" && "serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .getRegistration()
+        .then((reg) => reg?.pushManager.getSubscription())
+        .then((sub) => (sub ? updatePushCategoriesAction(sub.endpoint, next) : null))
+        .catch(() => null);
+    }
   }
 
   if (!mounted) return null;
@@ -372,8 +388,23 @@ function PushSettingsModal({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
+        {status === "need-login" && (
+          <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-3">
+            <p className="text-xs leading-relaxed text-amber-800">
+              알림은 계정으로 보내드려요. 로그인하면 이 기기로 바로 받을 수 있어요.
+            </p>
+            <a
+              href="/login?next=/more"
+              className="mt-2 block w-full rounded-lg bg-accent px-4 py-2 text-center text-xs font-bold text-white"
+            >
+              로그인하기
+            </a>
+          </div>
+        )}
+
         <p className="mt-3 px-1 text-xs leading-relaxed text-slate-400">
-          푸시 알림은 순차 도입 중이에요. 지금 설정해두면 시작될 때 바로 적용돼요.
+          낮 12시엔 새 맞춤 혜택, 저녁 8시엔 내일 마감되는 관심 카드를 알려드려요. 밤
+          9시~아침 8시엔 보내지 않아요.
         </p>
 
         {error && (
@@ -401,6 +432,8 @@ function masterSubtext(status: Status): string {
       return "홈 화면에 추가한 뒤 켤 수 있어요";
     case "loading":
       return "상태 확인 중…";
+    case "need-login":
+      return "로그인하면 알림을 받을 수 있어요";
     default:
       return "꺼져 있어요 · 켜면 알림을 받아요";
   }

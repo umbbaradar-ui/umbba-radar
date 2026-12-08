@@ -42,6 +42,19 @@ export interface StoredSubscription {
   auth: string;
 }
 
+export const PUSH_CATEGORY_IDS = ["deadline", "new", "my_child", "tips"] as const;
+
+function cleanCategories(categories?: string[] | null): string[] {
+  const allowed = new Set<string>(PUSH_CATEGORY_IDS);
+  if (!Array.isArray(categories)) return [...PUSH_CATEGORY_IDS];
+  return Array.from(new Set(categories.filter((c) => allowed.has(c))));
+}
+
+/** 발송 키가 서버에 있는지 (env 점검용 — 값은 노출하지 않음) */
+export function isPushConfigured(): boolean {
+  return Boolean(VAPID_PUBLIC && VAPID_PRIVATE);
+}
+
 /**
  * 사용자가 브라우저에서 받은 PushSubscription을 DB에 저장.
  * 이미 같은 endpoint 있으면 last_active_at 갱신 (upsert).
@@ -49,23 +62,62 @@ export interface StoredSubscription {
 export async function saveSubscription(
   userId: string,
   sub: StoredSubscription,
-  userAgent: string | null
+  userAgent: string | null,
+  categories?: string[]
+): Promise<{ ok: boolean; error?: string }> {
+  const row = {
+    user_id: userId,
+    endpoint: sub.endpoint,
+    p256dh: sub.p256dh,
+    auth: sub.auth,
+    user_agent: userAgent ?? null,
+    categories: cleanCategories(categories),
+    last_active_at: new Date().toISOString(),
+  };
+  let { error } = await supabaseServer
+    .from("push_subscriptions")
+    .upsert(row, { onConflict: "user_id,endpoint" });
+  // 025 마이그레이션 전이면 categories 컬럼이 없다 → 컬럼 빼고 저장(구독 자체는 살린다)
+  if (error && /categories/.test(error.message)) {
+    const { categories: _c, ...rest } = row;
+    void _c;
+    ({ error } = await supabaseServer
+      .from("push_subscriptions")
+      .upsert(rest, { onConflict: "user_id,endpoint" }));
+  }
+
+  if (error) {
+    console.error("[push] saveSubscription failed:", error.message);
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+}
+
+export async function subscriptionExists(
+  userId: string,
+  endpoint: string
+): Promise<boolean> {
+  const { data, error } = await supabaseServer
+    .from("push_subscriptions")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("endpoint", endpoint)
+    .limit(1);
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
+}
+
+export async function updateSubscriptionCategories(
+  userId: string,
+  endpoint: string,
+  categories: string[]
 ): Promise<{ ok: boolean; error?: string }> {
   const { error } = await supabaseServer
     .from("push_subscriptions")
-    .upsert(
-      {
-        user_id: userId,
-        endpoint: sub.endpoint,
-        p256dh: sub.p256dh,
-        auth: sub.auth,
-        user_agent: userAgent ?? null,
-        last_active_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id,endpoint" }
-    );
-
-  if (error) return { ok: false, error: error.message };
+    .update({ categories: cleanCategories(categories) })
+    .eq("user_id", userId)
+    .eq("endpoint", endpoint);
+  if (error && !/categories/.test(error.message)) return { ok: false, error: error.message };
   return { ok: true };
 }
 
@@ -107,6 +159,29 @@ export async function getSubscriptionsForUsers(
     .in("user_id", userIds);
   if (error || !data) return [];
   return data as Array<StoredSubscription & { user_id: string }>;
+}
+
+export type SubscriptionWithPrefs = StoredSubscription & {
+  user_id: string;
+  categories: string[];
+};
+
+/** 전체 구독(+ 알림 종류) — cron 발송용 */
+export async function getAllSubscriptions(): Promise<SubscriptionWithPrefs[]> {
+  let { data, error } = await supabaseServer
+    .from("push_subscriptions")
+    .select("user_id, endpoint, p256dh, auth, categories");
+  if (error && /categories/.test(error.message)) {
+    // 025 전 — 종류 선택 없이 전부 켠 것으로 본다
+    ({ data, error } = await supabaseServer
+      .from("push_subscriptions")
+      .select("user_id, endpoint, p256dh, auth"));
+  }
+  if (error) throw new Error(`push_subscriptions: ${error.message}`);
+  return (data ?? []).map((r) => ({
+    ...(r as SubscriptionWithPrefs),
+    categories: cleanCategories((r as { categories?: string[] }).categories),
+  }));
 }
 
 /**

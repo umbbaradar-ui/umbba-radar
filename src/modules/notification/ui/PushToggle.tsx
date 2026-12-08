@@ -16,7 +16,8 @@
 // ============================================
 
 import { useEffect, useState } from "react";
-import { subscribePushAction, unsubscribePushAction } from "../actions";
+import { unsubscribePushAction } from "../actions";
+import { enablePushOnThisDevice, enableFailMessage, detectPushStatus } from "../push-client";
 import { Icon3D } from "@/shared/ui/Icon3D";
 
 interface Props {
@@ -33,7 +34,8 @@ type Status =
   | "on"
   | "working";
 
-export function PushToggle({ vapidPublicKey }: Props) {
+export function PushToggle({ vapidPublicKey: _vapid }: Props) {
+  void _vapid; // 키는 push-client 공용 로직이 env에서 읽는다
   const [status, setStatus] = useState<Status>("loading");
   const [error, setError] = useState<string | null>(null);
 
@@ -52,49 +54,24 @@ export function PushToggle({ vapidPublicKey }: Props) {
 
   async function enable() {
     setStatus("working");
-    try {
-      // 1. 권한 요청
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        setStatus(permission === "denied" ? "permission-denied" : "off");
+    const res = await enablePushOnThisDevice();
+    if (!res.subscribed) {
+      if (res.reason === "permission-denied") {
+        setStatus("permission-denied");
         return;
       }
-
-      // 2. SW 구독
-      const reg = await navigator.serviceWorker.ready;
-      const existing = await reg.pushManager.getSubscription();
-      const sub =
-        existing ??
-        (await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
-        }));
-
-      // 3. 서버 저장
-      const payload = serializeSubscription(sub);
-      const res = await subscribePushAction({
-        ...payload,
-        userAgent:
-          typeof navigator !== "undefined" ? navigator.userAgent : null,
-      });
-      if (!res.ok) {
-        setError(res.error ?? "저장에 실패했어요");
-        // 서버 저장 실패 시 SW 구독은 유지 (재시도 가능)
-        setStatus("off");
-        return;
-      }
-      setStatus("on");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(enableFailMessage(res.reason));
       setStatus("off");
+      return;
     }
+    setStatus("on");
   }
 
   async function disable() {
     setStatus("working");
     try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = reg ? await reg.pushManager.getSubscription() : null;
       if (sub) {
         await unsubscribePushAction(sub.endpoint);
         await sub.unsubscribe();
@@ -117,7 +94,7 @@ export function PushToggle({ vapidPublicKey }: Props) {
             <Icon3D name="bell" size={18} /> 푸시 알림
           </h2>
           <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-            관심 표시한 카드의 마감이 임박하면 폰으로 알려드려요.
+            낮엔 새 맞춤 혜택, 저녁엔 내일 마감되는 관심 카드를 알려드려요.
           </p>
         </div>
         {(status === "off" ||
@@ -154,7 +131,7 @@ export function PushToggle({ vapidPublicKey }: Props) {
       )}
       {status === "on" && !error && (
         <p className="text-xs text-emerald-600">
-          ✓ 알림 받는 중 — 마감 1일 전 카드가 도착하면 알려드려요.
+          ✓ 알림 받는 중 — 낮 12시·저녁 8시에 알려드려요.
         </p>
       )}
       {error && (
@@ -167,74 +144,12 @@ export function PushToggle({ vapidPublicKey }: Props) {
 }
 
 // ============================================
-// 상태 감지 (브라우저 측)
+// 상태 감지 — push-client 공용(서버 구독 확인 포함)
 // ============================================
 async function detectStatus(): Promise<Status> {
-  if (typeof window === "undefined") return "loading";
-
-  // 1. 서비스 워커·푸시 지원 여부
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-    // iOS Safari에서는 PWA 설치 안 했으면 PushManager 자체가 없음
-    if (isIosSafari()) return "ios-not-installed";
-    return "unsupported";
-  }
-
-  // 2. 권한 상태
-  const permission = Notification.permission;
-  if (permission === "denied") return "permission-denied";
-
-  // 3. 현재 구독 중인지
-  try {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
-    if (sub && permission === "granted") return "on";
-    return "off";
-  } catch {
-    return "off";
-  }
-}
-
-function isIosSafari(): boolean {
-  if (typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent;
-  const isIos = /iPad|iPhone|iPod/.test(ua);
-  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS/.test(ua);
-  return isIos && isSafari;
-}
-
-// ============================================
-// SubscriptionKey 변환 — VAPID public key (base64url) → BufferSource
-// (브라우저 pushManager.subscribe가 요구하는 형식)
-//
-// 명시적 ArrayBuffer로 만드는 이유: ES2024 lib.dom 타입에서
-// Uint8Array<ArrayBufferLike>가 BufferSource에 직접 호환되지 않는 케이스 회피.
-// ============================================
-function urlBase64ToUint8Array(base64String: string): BufferSource {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = atob(base64);
-  const buffer = new ArrayBuffer(rawData.length);
-  const view = new Uint8Array(buffer);
-  for (let i = 0; i < rawData.length; ++i) {
-    view[i] = rawData.charCodeAt(i);
-  }
-  return view;
-}
-
-// ============================================
-// PushSubscription → 서버 저장용 형식 (endpoint + 두 키)
-// ============================================
-function serializeSubscription(sub: PushSubscription): {
-  endpoint: string;
-  p256dh: string;
-  auth: string;
-} {
-  const json = sub.toJSON();
-  return {
-    endpoint: json.endpoint ?? sub.endpoint,
-    p256dh: json.keys?.p256dh ?? "",
-    auth: json.keys?.auth ?? "",
-  };
+  const st = await detectPushStatus();
+  if (st === "ready" || st === "need-login") return "off";
+  return st;
 }
 
 // ============================================

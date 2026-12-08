@@ -1,6 +1,6 @@
 // ============================================
 // GET /api/cron/notify-deadline
-// 매일 09:00 KST(=00:00 UTC) Vercel cron 호출.
+// 매일 09:00 KST(=00:00 UTC) Vercel cron 호출. (2026-12-08~ 푸시 발송은 push-digest로 이전)
 //
 // 로직:
 //   1. 오늘 자정~내일 자정 KST 사이 마감되는 published 카드 찾기 (마감 D-1)
@@ -14,12 +14,6 @@
 // ============================================
 
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/shared/db/supabase-server";
-import {
-  getSubscriptionsForUsers,
-  sendToMany,
-  type PushPayload,
-} from "@/modules/notification/push-service";
 import { runHealthWatchdog } from "@/modules/ingestion/health-watchdog";
 import { autoPublishReviewedPosts } from "@/modules/curation/repository";
 
@@ -60,149 +54,8 @@ export async function GET(request: Request) {
     console.error("[cron/notify-deadline] watchdog failed:", e)
   );
 
-  try {
-    // 1. KST 기준 "내일" 0시~24시 사이에 마감되는 카드
-    const { fromIso, toIso } = getKstTomorrowRange();
-
-    const { data: postsData, error: postsErr } = await supabaseServer
-      .from("posts")
-      .select("id, title, brand_name, deadline")
-      .eq("status", "published")
-      .eq("deadline_unknown", false) // 추정 마감 카드는 가짜 마감 알림 방지로 제외
-      .gte("deadline", fromIso)
-      .lt("deadline", toIso);
-
-    if (postsErr) {
-      console.error("[cron/notify-deadline] posts query failed:", postsErr);
-      return NextResponse.json(
-        { ok: false, error: postsErr.message },
-        { status: 500 }
-      );
-    }
-
-    const posts = (postsData ?? []) as Array<{
-      id: string;
-      title: string;
-      brand_name: string | null;
-      deadline: string;
-    }>;
-
-    if (posts.length === 0) {
-      return NextResponse.json({ ok: true, posts: 0, sent: 0 });
-    }
-
-    // 2. 카드별 interested 사용자 모으기
-    const postIds = posts.map((p) => p.id);
-    const { data: statusData } = await supabaseServer
-      .from("user_post_status")
-      .select("user_id, post_id")
-      .in("post_id", postIds)
-      .eq("status", "interested");
-
-    const statuses = (statusData ?? []) as Array<{
-      user_id: string;
-      post_id: string;
-    }>;
-    if (statuses.length === 0) {
-      return NextResponse.json({ ok: true, posts: posts.length, sent: 0 });
-    }
-
-    // post_id → user_id[] 매핑
-    const postToUsers = new Map<string, string[]>();
-    for (const s of statuses) {
-      const arr = postToUsers.get(s.post_id) ?? [];
-      arr.push(s.user_id);
-      postToUsers.set(s.post_id, arr);
-    }
-
-    // 3. 모든 관련 user의 구독을 한 번에 조회 (N+1 회피)
-    const allUserIds = Array.from(
-      new Set(statuses.map((s) => s.user_id))
-    );
-    const subs = await getSubscriptionsForUsers(allUserIds);
-
-    // user_id → 구독 배열
-    const userToSubs = new Map<string, typeof subs>();
-    for (const s of subs) {
-      const arr = userToSubs.get(s.user_id) ?? [];
-      arr.push(s);
-      userToSubs.set(s.user_id, arr);
-    }
-
-    // 4. 카드별로 push 발송
-    let totalSent = 0;
-    let totalGone = 0;
-    let totalFailed = 0;
-    let pushedPosts = 0;
-
-    for (const post of posts) {
-      const userIds = postToUsers.get(post.id) ?? [];
-      const postSubs = userIds.flatMap((u) => userToSubs.get(u) ?? []);
-      if (postSubs.length === 0) continue;
-
-      const payload: PushPayload = {
-        title: `내일 마감! ${post.brand_name ?? "관심 카드"}`,
-        body: post.title,
-        url: `/post/${post.id}`,
-        tag: `deadline-${post.id}`,
-      };
-
-      const stats = await sendToMany(postSubs, payload);
-      totalSent += stats.sent;
-      totalGone += stats.gone;
-      totalFailed += stats.failed;
-      if (stats.sent > 0) pushedPosts++;
-    }
-
-    console.log("[cron/notify-deadline] done", {
-      posts: posts.length,
-      pushedPosts,
-      sent: totalSent,
-      gone: totalGone,
-      failed: totalFailed,
-    });
-
-    return NextResponse.json({
-      ok: true,
-      posts: posts.length,
-      pushedPosts,
-      sent: totalSent,
-      gone: totalGone,
-      failed: totalFailed,
-    });
-  } catch (e) {
-    console.error("[cron/notify-deadline] failed:", e);
-    return NextResponse.json(
-      { ok: false, error: e instanceof Error ? e.message : String(e) },
-      { status: 500 }
-    );
-  }
-}
-
-/**
- * KST 기준 "내일 0시 ~ 모레 0시" 구간을 UTC ISO로 반환.
- * 예: cron이 KST 09:00 (= UTC 00:00)에 돌면, 내일(D+1) 마감 카드 찾기.
- */
-function getKstTomorrowRange(): { fromIso: string; toIso: string } {
-  const now = new Date();
-  // KST = UTC+9
-  const kstNow = new Date(now.getTime() + 9 * 60 * 60 * 1000);
-  // 내일 0시 KST
-  const tomorrowKst0 = new Date(
-    Date.UTC(
-      kstNow.getUTCFullYear(),
-      kstNow.getUTCMonth(),
-      kstNow.getUTCDate() + 1,
-      0,
-      0,
-      0
-    )
-  );
-  // KST 0시는 UTC -9시간 = 전날 15:00 UTC
-  const fromUtc = new Date(tomorrowKst0.getTime() - 9 * 60 * 60 * 1000);
-  const toUtc = new Date(fromUtc.getTime() + 24 * 60 * 60 * 1000);
-  return {
-    fromIso: fromUtc.toISOString(),
-    toIso: toUtc.toISOString(),
-  };
+  // 관심 카드 마감 푸시는 2026-12-08부터 저녁 20:00 다이제스트(/api/cron/push-digest?slot=evening)가
+  // 맡는다(PUSH-POLICY v1). 여기서도 보내면 같은 카드 알림이 하루 2번 가므로 이 route는
+  // 자동 발행·워치독만 돈다.
+  return NextResponse.json({ ok: true, push: "moved_to_push_digest" });
 }

@@ -83,3 +83,16 @@
 - iOS + 홈 화면 미설치: 권한 요청 대신 "홈 화면에 추가하면 알림" 안내.
 - 이벤트: `push_prompt_impression` / `push_prompt_accept`(result: granted·denied·default·signup·ios_guide) / `push_prompt_dismiss` — properties `variant`(standard·signup·ios_install), `post_id`.
 
+
+## 가동 — 2026-12-08 (M6, 은재 "다같이 고쳐줘")
+
+- 증상: 켜기를 눌러도 다시 꺼짐(앱·웹). 원인 3가지를 함께 고침.
+  1. 권한 요청 앞에 다른 대기(서비스워커 준비 등)가 끼면 iOS·일부 안드로이드가 '사용자 동작 아님'으로 보고 창 없이 `default` → 꺼짐. → `Notification.requestPermission()`을 탭 직후 첫 대기로.
+  2. 구독·서버 저장 실패(비로그인·VAPID 없음)를 조용히 삼키고 '켜짐' 표시 → 이제 **서버 저장까지 성공해야 켜짐**, 실패 이유를 쉬운 말로 보여줌. 로그인 안 했으면 '로그인 필요' 상태.
+  3. 상태 판정이 기기 구독만 봤음 → 서버(push_subscriptions)에 있는지도 확인, 없으면 로그인 상태일 때 자동 재저장.
+- 발송: `/api/cron/push-digest?slot=morning`(**12:00 KST** — 은재 12/8: 10시는 육아로 바쁜 시간, 1절 10:00을 대체) · `?slot=evening`(20:00 KST), 로직 `src/modules/notification/digest.ts`. 위 1~5절 규칙 그대로. 기존 `notify-deadline`의 09시 마감 푸시는 저녁 다이제스트로 이전(중복 방지).
+- 서버 선호 동기화: `push_subscriptions.categories`(migration 025). 모달에서 종류를 바꾸면 서버에도 반영.
+- 기록: `push_send_log`(사용자·종류·날짜 UNIQUE = 하루 1번), 회차 요약 `events.ops_push_digest`, 켜기 결과 `events.push_enable_result`(ok·reason).
+- 점검: `GET /api/health` → `push: true/false`(VAPID). 관리자 `GET /api/cron/push-digest?check=1`·`?slot=morning&dry=1`(Bearer CRON_SECRET).
+- 025 미실행이어도 동작한다: 종류 선택은 전부 켠 것으로, 방문 기반 규칙(오늘 방문·주1회)은 건너뛰고, 하루 1번 중복 방지는 `events.push_sent`로 대체. 025 실행하면 자동으로 정식 경로 사용.
+- 남은 것: `last_notified_at` 대신 push_send_log 사용. 후기·꿀팁(tips) 종류는 발송 대상 아직 없음(설정만).

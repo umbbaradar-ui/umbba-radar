@@ -25,7 +25,12 @@ import { createPortal } from "react-dom";
 import { track } from "@/modules/analytics/service";
 import { SignupSheet } from "@/modules/user/ui/SignupSheet";
 import { isPWAInstalled } from "@/shared/utils/pwa";
-import { detectPushStatusQuick, enablePushOnThisDevice } from "../push-client";
+import {
+  detectPushStatusQuick,
+  enablePushOnThisDevice,
+  enableFailMessage,
+  type EnableFailReason,
+} from "../push-client";
 import { BearPoseImage, Icon3D } from "@/shared/ui/Icon3D";
 
 const DISMISS_KEY = "umbba-radar:push-prompt-dismissed-at";
@@ -117,6 +122,7 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
     "prompt"
   );
   const [result, setResult] = useState<NotificationPermission | null>(null);
+  const [failReason, setFailReason] = useState<EnableFailReason | undefined>();
   const [showIosSteps, setShowIosSteps] = useState(false);
 
   // 클릭 이후에만 마운트되는 클라이언트 전용 컴포넌트 — SSR 가드(mounted) 불필요
@@ -162,15 +168,23 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
     }
     setPhase("working");
     let permission: NotificationPermission = "default";
+    let subscribed = false;
+    let reason: EnableFailReason | undefined;
     try {
-      // PushSettings 와 같은 구독 로직 (권한 → 선호 저장 → 구독·서버 저장)
-      ({ permission } = await enablePushOnThisDevice());
+      // PushSettings 와 같은 구독 로직 (로그인 → 권한 → 구독 → 서버 저장)
+      ({ permission, subscribed, reason } = await enablePushOnThisDevice());
     } catch {
       permission = "default";
     }
-    track("push_prompt_accept", { post_id: postId, variant, result: permission });
-    setResult(permission);
-    if (permission === "granted") {
+    track("push_prompt_accept", {
+      post_id: postId,
+      variant,
+      result: subscribed ? "subscribed" : permission,
+      reason: reason ?? null,
+    });
+    setResult(subscribed ? "granted" : permission === "granted" ? "default" : permission);
+    setFailReason(subscribed ? undefined : reason);
+    if (subscribed) {
       setPhase("done");
       window.setTimeout(onClose, 1600);
     } else {
@@ -233,7 +247,7 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
               알림을 켰어요
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-              관심 카드 마감 하루 전에 알려드릴게요.
+              관심 카드가 내일 마감되면 저녁 8시에 알려드릴게요.
             </p>
           </>
         ) : phase === "done" ? (
@@ -245,7 +259,9 @@ export function PushPromptSheet({ postId, variant, onClose }: Props) {
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
               {result === "denied"
                 ? "브라우저에서 알림을 막았어요. 주소창 자물쇠 → 알림 → 허용으로 바꾸면 켤 수 있어요."
-                : "언제든 메뉴 → 푸시 알림 설정에서 켤 수 있어요."}
+                : failReason
+                  ? enableFailMessage(failReason)
+                  : "언제든 메뉴 → 푸시 알림 설정에서 켤 수 있어요."}
             </p>
             <button
               type="button"
