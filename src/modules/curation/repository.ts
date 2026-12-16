@@ -16,6 +16,7 @@ import type {
 import { isPastDeadline, kstTodayStartIso, kstEndOfDayIso } from "@/shared/utils/dday";
 
 import { detectOfflinePrize, prizeTextOf } from "./offline-prize";
+import { findSameProduct } from "./dup-guard";
 /** 활성 카드(초안·승인대기·발행) 전량 — 어드민 메인 목록용. 마감 카드는 selectExpiredPostsPage로 지연 로드 */
 export async function selectActivePostsAdmin(): Promise<Post[]> {
   return fetchAllRows<Post>("selectActivePostsAdmin", (from, to) =>
@@ -632,6 +633,8 @@ export interface AutoPublishResult {
   manualCandidates: number;
   /** 현장형 경품 가드(예매·관람·초대권·오프라인 참석)로 막은 건수 — 2026-10-04 */
   skippedOfflinePrize: number;
+  /** 같은 브랜드·같은 제품 카드가 이미 떠 있어 막은 건수 — 2026-12-04 와이프 */
+  skippedDuplicate: number;
   titles?: string[];
   error?: string;
 }
@@ -654,12 +657,14 @@ export async function autoPublishReviewedPosts(
     skippedUnknownDeadline: 0,
     manualCandidates: 0,
     skippedOfflinePrize: 0,
+    skippedDuplicate: 0,
   };
   if (!enabled) return result;
 
   type Row = {
     id: string;
     title: string;
+    brand_name: string | null;
     body: string | null;
     search_keywords: string[] | null;
     item_categories: string[] | null;
@@ -669,7 +674,7 @@ export async function autoPublishReviewedPosts(
   };
   const { data, error } = await supabaseServer
     .from("posts")
-    .select("id, title, body, search_keywords, item_categories, deadline, deadline_unknown, thumbnail_url")
+    .select("id, title, brand_name, body, search_keywords, item_categories, deadline, deadline_unknown, thumbnail_url")
     .eq("status", "pending")
     .eq("ai_review_status", "pass")
     .gte("ai_review_score", minScore)
@@ -703,7 +708,7 @@ export async function autoPublishReviewedPosts(
   for (let off = 0; off < manualIds.length; off += 200) {
     const { data: mdata } = await supabaseServer
       .from("posts")
-      .select("id, title, body, search_keywords, item_categories, deadline, deadline_unknown, thumbnail_url")
+      .select("id, title, brand_name, body, search_keywords, item_categories, deadline, deadline_unknown, thumbnail_url")
       .eq("status", "pending")
       .in("ai_review_status", ["pass", "warn"])
       .in("id", manualIds.slice(off, off + 200));
@@ -731,6 +736,43 @@ export async function autoPublishReviewedPosts(
         .from("posts")
         .update({ ai_review_status: "fail", ai_review_note: "현장형 경품 가드 (자동 발행 차단)" })
         .in("id", offlineBlocked.map((r) => r.id));
+    }
+  }
+  if (rows.length === 0) return result;
+
+  // 같은 브랜드·같은 제품 가드 (2026-12-04 와이프) — 이미 발행된 카드(또는 이번 회차에 먼저 고른 카드)와
+  // 같은 제품이면 발행하지 않고 사람 큐에 fail 로 남긴다. 먼저 뜬 카드를 살린다.
+  {
+    const { data: pubRows } = await supabaseServer
+      .from("posts")
+      .select("id, title, brand_name, deadline")
+      .eq("status", "published")
+      .limit(3000);
+    const pool: Array<{ id: string; title: string | null; brand_name: string | null; deadline: string | null }> =
+      (pubRows ?? []) as typeof pool;
+    const dupRows: Array<{ id: string; of: string }> = [];
+    const kept: Row[] = [];
+    for (const r of rows) {
+      const hit = findSameProduct(r, pool);
+      if (hit) {
+        dupRows.push({ id: r.id, of: hit.title ?? hit.id });
+        continue;
+      }
+      kept.push(r);
+      pool.push(r);
+    }
+    if (dupRows.length) {
+      result.skippedDuplicate = dupRows.length;
+      rows = kept;
+      if (execute) {
+        for (const d of dupRows) {
+          await supabaseServer
+            .from("posts")
+            .update({ ai_review_status: "fail", ai_review_note: `같은 제품 카드 이미 있음: ${d.of}`.slice(0, 300) })
+            .eq("id", d.id)
+            .eq("status", "pending");
+        }
+      }
     }
   }
   if (rows.length === 0) return result;
