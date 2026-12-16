@@ -18,6 +18,8 @@ import { ShareButton } from "@/modules/content/ui/ShareButton";
 import { BackToListLink } from "@/modules/content/ui/BackToListLink";
 import { AdSlot } from "@/modules/advertising/ui/AdSlot";
 import { ViewGate } from "@/modules/user/ui/ViewGate";
+import { truncateChars } from "@/shared/utils/text";
+import { serializeJsonLd } from "@/modules/guide/jsonld";
 import { STAGE_LABELS, TYPE_LABELS } from "@/shared/types/post";
 import { calcDDay } from "@/shared/utils/dday";
 
@@ -51,17 +53,16 @@ export async function generateMetadata({
     ? `[${post.brand_name}] ${post.title}`
     : post.title;
   const titleSuffix = dday ? ` · ${dday.label}` : "";
-  const title = `${titleBase}${titleSuffix} · 엄빠레이더`.slice(0, 100);
+  const title = truncateChars(`${titleBase}${titleSuffix} · 엄빠레이더`, 100);
 
-  const description = [
+  const description = truncateChars([
     typeStr && `${typeStr}`,
     stageStr,
-    post.body?.replace(/\s+/g, " ").slice(0, 100),
+    truncateChars(post.body?.replace(/\s+/g, " "), 100),
     "엄빠레이더에서 모은 임신·출산·육아 협찬 정보",
   ]
     .filter(Boolean)
-    .join(" · ")
-    .slice(0, 160);
+    .join(" · "), 160);
 
   const url = `/post/${post.id}`;
 
@@ -107,7 +108,7 @@ export default async function PostDetailPage({ params }: PageProps) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: post.title,
+    headline: truncateChars(post.title, 110),
     image: post.thumbnail_url ? [post.thumbnail_url] : undefined,
     datePublished: post.created_at,
     dateModified: post.updated_at,
@@ -123,7 +124,7 @@ export default async function PostDetailPage({ params }: PageProps) {
         url: "https://umbba-radar.com/icons/icon-512.png",
       },
     },
-    description: post.body?.slice(0, 200),
+    description: truncateChars(post.body, 200) || undefined,
     url: `https://umbba-radar.com/post/${post.id}`,
   };
 
@@ -132,7 +133,7 @@ export default async function PostDetailPage({ params }: PageProps) {
       {/* JSON-LD — Google rich snippet 후보 (이미지·날짜·이벤트 표시) */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <CardClickTracker postId={post.id} />
       <ViewGate postId={post.id} loggedIn={Boolean(user)} />

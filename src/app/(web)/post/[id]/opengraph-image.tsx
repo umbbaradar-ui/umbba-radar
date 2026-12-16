@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { getPost } from "@/modules/content/service";
 import { calcDDay } from "@/shared/utils/dday";
+import { truncateChars } from "@/shared/utils/text";
 
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
@@ -145,8 +146,8 @@ export default async function PostOgImage({ params }: Props) {
                 display: "flex",
               }}
             >
-              {post.title.length > 60
-                ? post.title.slice(0, 58) + "…"
+              {Array.from(post.title).length > 60
+                ? truncateChars(post.title, 58) + "…"
                 : post.title}
             </div>
             {dday && (
