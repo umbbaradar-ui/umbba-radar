@@ -16,6 +16,7 @@ import {
   type InquiryType,
   type InquiryStatus,
 } from "./repository";
+import { setRecommendPin } from "./card-performance";
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/shared/utils/admin-session";
 
 const VALID_TYPES: InquiryType[] = [
@@ -127,6 +128,15 @@ async function ensureAdmin(): Promise<void> {
   if (!verifyAdminToken(token)) {
     redirect("/admin/login");
   }
+}
+
+/** 업체 카드 성과 탭 — 추천 노출(무료 상단 고정) 켜기(7·14일)/끄기. 대가 없는 운영자 재량(문의-대응가이드 §3) */
+export async function setRecommendPinAction(id: string, days: number): Promise<void> {
+  await ensureAdmin();
+  const d = days === 7 || days === 14 ? days : null; // 0 또는 그 밖의 값 = 끄기
+  await setRecommendPin(id, d);
+  revalidatePath("/admin/business");
+  revalidatePath("/");
 }
 
 export async function updateInquiryStatusAction(

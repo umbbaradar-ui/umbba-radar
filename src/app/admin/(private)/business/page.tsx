@@ -1,7 +1,11 @@
 // ============================================
 // 업체 문의 관리 — /admin/business
 // business_inquiries 목록 + 상태 변경 (신규/연락함/완료/보류)
+// ?tab=cards — 업체 카드 성과(내부용): 카드별 누름·원문 클릭·자리 + 추천 노출 1주 평균 (C627)
 // ============================================
+
+import Link from "next/link";
+import { CardPerformanceSection } from "./CardPerformanceSection";
 
 import { selectBusinessInquiries } from "@/modules/business/repository";
 import {
@@ -27,7 +31,47 @@ const TYPE_COLOR: Record<string, string> = {
   instagram: "bg-pink-100 text-pink-700",
 };
 
-export default async function AdminBusinessPage() {
+interface PageProps {
+  searchParams: Promise<{ tab?: string }>;
+}
+
+function Tabs({ active }: { active: "inquiries" | "cards" }) {
+  const cls = (on: boolean) =>
+    `rounded-full px-3 py-1.5 text-xs font-bold transition ${
+      on ? "bg-slate-900 text-white" : "bg-white text-slate-600 hover:bg-slate-100"
+    }`;
+  return (
+    <div className="mb-4 flex gap-1.5">
+      <Link href="/admin/business" className={cls(active === "inquiries")}>
+        문의 목록
+      </Link>
+      <Link href="/admin/business?tab=cards" className={cls(active === "cards")}>
+        업체 카드 성과
+      </Link>
+    </div>
+  );
+}
+
+export default async function AdminBusinessPage({ searchParams }: PageProps) {
+  const { tab } = await searchParams;
+  if (tab === "cards") {
+    return (
+      <main className="mx-auto max-w-6xl px-5 py-6">
+        <header className="mb-4">
+          <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
+            업체 카드 성과{" "}
+            <span className="text-sm font-medium text-slate-400">(내부용 · 업체에 보내지 않음)</span>
+          </h1>
+          <p className="mt-1 text-xs text-slate-500">
+            업체가 보낸 혜택 카드가 얼마나 눌렸는지, 추천 노출(무료 상단 고정) 때와 평소를 나눠 봐요.
+          </p>
+        </header>
+        <Tabs active="cards" />
+        <CardPerformanceSection />
+      </main>
+    );
+  }
+
   const inquiries = await selectBusinessInquiries();
   const newCount = inquiries.filter((i) => i.status === "new").length;
 
@@ -44,6 +88,7 @@ export default async function AdminBusinessPage() {
           총 {inquiries.length}건 · 신규 {newCount}건 · 신규가 위로
         </p>
       </header>
+      <Tabs active="inquiries" />
 
       {inquiries.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-20 text-center">

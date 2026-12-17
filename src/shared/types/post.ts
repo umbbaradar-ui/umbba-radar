@@ -79,6 +79,8 @@ export interface Post {
   topic: TopicCategory
   is_sponsored: boolean
   pinned_until: string | null
+  /** 추천 노출 시작 시각 (027) — 미적용 DB에선 undefined */
+  pinned_from?: string | null
   status: PostStatus
   application_mode: 'external' | 'internal'
   /** 2차 AI 검수 점수 0~100 (migration 023) — 미적용 DB에선 undefined */
