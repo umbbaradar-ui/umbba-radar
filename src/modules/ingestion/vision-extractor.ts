@@ -1,7 +1,7 @@
 // ============================================
 // Vision 기반 이미지 추출기 (Claude / Gemini 양쪽 지원)
 // VISION_PROVIDER env 로 분기:
-//   - "claude" (기본): Anthropic Claude Sonnet 4.5 Vision 사용
+//   - "claude" (기본): Anthropic Claude Sonnet 5.5 Vision 사용 (4.5는 2026-11-30 지원 종료)
 //   - "gemini": Google Gemini 2.0 Flash 사용
 // 인스타·블로그 스크린샷·OG 이미지에서 카드 메타데이터 자동 추출
 // HEIC 는 Claude 미지원 (Gemini만 지원) — 인스타 OG는 JPG라 실무상 문제 없음
@@ -20,7 +20,7 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = "gemini-2.0-flash";
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
-const CLAUDE_MODEL = process.env.CLAUDE_VISION_MODEL ?? "claude-sonnet-4-5";
+const CLAUDE_MODEL = process.env.CLAUDE_VISION_MODEL ?? "claude-sonnet-5-5";
 
 let anthropicClient: Anthropic | null = null;
 function getAnthropic(): Anthropic {
@@ -365,8 +365,10 @@ async function extractFromImageBytesClaude(
   try {
     const msg = await client.messages.create({
       model: CLAUDE_MODEL,
-      max_tokens: 1024,
-      temperature: 0.2,
+      // Sonnet 5.5: 사고(thinking)가 기본 켜짐 → max_tokens에 포함되므로 여유 있게.
+      // temperature/top_p/top_k 는 400 에러라 제거. 단순 추출이라 effort low.
+      max_tokens: 4096,
+      output_config: { effort: "low" },
       // ephemeral cache_control → 5분 TTL 안에서 동일 system prompt 재사용 시
       // cached input price 90% 할인 (Claude Sonnet 기준 $3 → $0.30/1M).
       // CLI 가 배치 5개를 연속 호출하면 1번째만 정가, 2~5번째는 cache hit.
